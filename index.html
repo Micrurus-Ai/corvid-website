@@ -158,6 +158,9 @@
   #s1 { isolation: isolate; }
   .ghost { height: min(92vh, 78vw); inset: 50% auto auto 50%; opacity: .045; pointer-events: none; position: absolute; transform: translate(-50%, -50%); width: auto; z-index: -1; }
   .keys { color: var(--faint); font: 12px/1 var(--mono); letter-spacing: .04em; margin: 0; }
+  #wake { background: var(--wash); border: 1px solid var(--line); border-radius: 999px; color: var(--soft); cursor: pointer; font-size: 14.5px; padding: 9px 18px; }
+  #wake b { color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  #wake:hover { border-color: var(--ink); }
 
   /* 5. A program to change, and what the checker says about it. */
   #s5 { align-items: center; gap: clamp(24px, 4.6vw, 64px); grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); text-align: start; }
@@ -267,6 +270,7 @@
     <a class="call main" href="https://demo.corvid-lang.org/">Try it in your browser</a>
     <a class="call" href="#s6">Install</a>
   </div>
+  <button type="button" id="wake" hidden>Animations are off on this computer. <b>Turn them on</b></button>
   <p class="keys" data-in style="--i:3">Scroll, or use the arrow keys</p>
 </section>
 
@@ -492,15 +496,18 @@ server helpdesk:
     document.documentElement.classList.toggle("cover", covers);
     motion.textContent = moves ? "Motion on" : "Motion off";
     motion.setAttribute("aria-pressed", String(moves));
+    document.getElementById("wake").hidden = moves || !can;
     placed();
   }
   motion.hidden = !can;
-  motion.addEventListener("click", () => {
+  function choose(on) {
     const here = at;
-    setMotion(!moves);
+    setMotion(on);
     try { localStorage.setItem("motion", moves ? "on" : "off"); } catch {}
     scrollTo({ top: reach(here), behavior: "auto" });
-  });
+  }
+  motion.addEventListener("click", () => choose(!moves));
+  document.getElementById("wake").addEventListener("click", () => choose(true));
   addEventListener("scroll", placed, { passive: true });
   addEventListener("resize", () => setMotion(moves));
   setMotion(moves);
