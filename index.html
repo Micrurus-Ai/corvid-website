@@ -142,7 +142,7 @@
   .lights { display: flex; gap: 6px; }
   .lights i { border: 1px solid var(--line); border-radius: 50%; height: 10px; width: 10px; }
   .file { color: var(--faint); font: 12.5px/1 var(--mono); letter-spacing: 0; }
-  .window img { display: block; height: auto; width: 100%; }
+  .window video { background: var(--wash); display: block; height: auto; width: 100%; }
   .under { color: var(--faint); font-size: 14px; margin: 18px auto 0; max-width: 64ch; padding: 0 22px; text-align: center; }
 
   section { margin: 0 auto; max-width: 1080px; padding: 96px 22px 0; }
@@ -161,7 +161,7 @@
   .points strong { display: block; font-size: 16px; letter-spacing: -.015em; margin-bottom: 4px; }
   .points span { color: var(--soft); font-size: 15px; line-height: 1.5; }
 
-  .install { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); margin-top: 30px; max-width: 820px; }
+  .commands { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); margin-top: 30px; max-width: 820px; }
   .line { align-items: center; background: var(--card); border-radius: 14px; box-shadow: var(--shadow); display: flex; gap: 12px; padding: 6px 6px 6px 18px; }
   .line .os { color: var(--faint); flex: none; font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; width: 104px; }
   .line code { flex: 1; min-width: 0; font: 13.5px/1.5 var(--mono); letter-spacing: 0; overflow-x: auto; padding: 8px 0; white-space: nowrap; }
@@ -222,7 +222,11 @@
 <div class="stage">
   <div class="window">
     <div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="file">corvid new board</span></div>
-    <img src="/assets/board-demo.gif" alt="The starter task board: a goal typed in becomes cards, one sentence moves four of them, a person takes a card and drags it across, the code behind it is shown beside the same feature in TypeScript, and renaming a field is caught by the compiler">
+    <video id="film" controls muted loop playsinline preload="none" width="960" height="540" poster="/assets/board-demo-poster.jpg" aria-label="The starter task board: a goal typed in becomes cards, one sentence moves four of them, a person takes a card and drags it across, the code behind it is shown beside the same feature in TypeScript, and renaming a field is caught by the compiler">
+      <source src="/assets/board-demo.webm" type="video/webm">
+      <source src="/assets/board-demo.mp4" type="video/mp4">
+      <a href="/assets/board-demo.mp4">The recording of the board</a>
+    </video>
   </div>
 </div>
 <p class="under">The board made by <code>corvid new board</code>, one Corvid file. A goal becomes cards. One sentence moves four of them, each through the same action as its button. Rename a field, and every place that breaks is pointed at.</p>
@@ -277,7 +281,7 @@ calc move_button(card: Card, to: Column, position: Int, label: String) -&gt; Vie
 <section id="install" aria-labelledby="try">
   <p class="label">Try it in one minute</p>
   <h2 id="try">Install, then run the board.</h2>
-  <div class="install">
+  <div class="commands">
     <div class="line"><span class="os">macOS, Linux</span><code>curl -fsSL https://corvid-lang.org/install | sh</code><button type="button" data-copy>Copy</button></div>
     <div class="line"><span class="os">Windows</span><code>irm https://corvid-lang.org/install.ps1 | iex</code><button type="button" data-copy>Copy</button></div>
     <div class="line"><span class="os">Then</span><code>corvid new board &amp;&amp; cd board &amp;&amp; corvid serve --dev-sign-in</code><button type="button" data-copy>Copy</button></div>
@@ -379,6 +383,14 @@ server helpdesk:
       document.getElementById("copied").textContent = "Copied: " + command;
       setTimeout(() => { button.textContent = "Copy"; }, 1500);
     });
+  }
+  // The recording plays by itself once it is on screen, unless the visitor
+  // asked for less motion. Its controls pause it either way.
+  const film = document.getElementById("film");
+  if (film && !matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
+    new IntersectionObserver((seen, watch) => {
+      if (seen.some(one => one.isIntersecting)) { film.play().catch(() => {}); watch.disconnect(); }
+    }, { threshold: 0.5 }).observe(film);
   }
   // The words that begin a declaration are set bold. Nothing depends on it.
   const words = /^(\s*)(table|action|prompt|calc|agent|type|database|server|route|traces)\b/gm;
