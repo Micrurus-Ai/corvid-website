@@ -79,29 +79,16 @@ function main() {
   copyRecursive(DOCS_DIST, join(PUBLIC_DIR, 'docs'));
   console.log(`[assemble-public] mounted docs-site/dist -> public/docs/`);
 
-  // 3. Copy the blog site into /blog/, if it was built.
-  // The blog build is optional during local dev; CI always builds it.
-  if (existsSync(BLOG_DIST)) {
-    copyRecursive(BLOG_DIST, join(PUBLIC_DIR, 'blog'));
-    console.log(`[assemble-public] mounted blog-site/dist -> public/blog/`);
+  // 3. The checker the home page's live slide runs: the WebAssembly module
+  // and its loader, which the playground-site build fetches and builds.
+  // The playground itself is at demo.corvid-lang.org; the old one here,
+  // the blog and the benchmarks page are no longer published (2026-12-16).
+  const CHECKER = join(PLAYGROUND_DIST, 'wasm');
+  if (existsSync(join(CHECKER, 'corvid_browser.js'))) {
+    copyRecursive(CHECKER, join(PUBLIC_DIR, 'checker'));
+    console.log(`[assemble-public] mounted playground-site/dist/wasm -> public/checker/`);
   } else {
-    console.warn(`[assemble-public] WARNING: blog-site/dist not found — skipping /blog/`);
-  }
-
-  // 4. Copy the benchmarks site into /benchmarks/, if it was built.
-  if (existsSync(BENCHMARKS_DIST)) {
-    copyRecursive(BENCHMARKS_DIST, join(PUBLIC_DIR, 'benchmarks'));
-    console.log(`[assemble-public] mounted benchmarks-site/dist -> public/benchmarks/`);
-  } else {
-    console.warn(`[assemble-public] WARNING: benchmarks-site/dist not found — skipping /benchmarks/`);
-  }
-
-  // 5. Copy the playground site into /playground/, if it was built.
-  if (existsSync(PLAYGROUND_DIST)) {
-    copyRecursive(PLAYGROUND_DIST, join(PUBLIC_DIR, 'playground'));
-    console.log(`[assemble-public] mounted playground-site/dist -> public/playground/`);
-  } else {
-    console.warn(`[assemble-public] WARNING: playground-site/dist not found — skipping /playground/`);
+    throw new Error(`the checker was not found at ${CHECKER}; the home page's live slide needs it`);
   }
 
   console.log(`[assemble-public] public/ assembled`);

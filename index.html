@@ -304,7 +304,10 @@
 </div>
 
 <section class="slide" id="s2" aria-labelledby="t2">
-  <h2 id="t2" data-in>The same feature, two ways.</h2>
+  <div>
+    <h2 id="t2" data-in>Two ways.</h2>
+    <p class="say" data-in style="--i:1">The same feature, built both.</p>
+  </div>
   <div class="two">
     <div class="theirs" data-in style="--i:1"><b data-count="396">396</b><span>lines of TypeScript, in seven files</span></div>
     <div data-in style="--i:3"><b data-count="250">250</b><span>lines of Corvid, in one, for the whole board</span></div>
@@ -623,7 +626,7 @@ server helpdesk:
   document.getElementById("live-back").addEventListener("click", () => { liveSource.value = written; checkNow(); });
   async function fetchChecker() {
     try {
-      const glue = await import("/playground/wasm/corvid_browser.js");
+      const glue = await import("/checker/corvid_browser.js");
       await glue.default();
       checkLive = glue.check;
     } catch { liveFailed = true; }

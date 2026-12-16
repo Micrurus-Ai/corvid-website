@@ -46,8 +46,6 @@ jobs:
           cache: 'npm'
           cache-dependency-path: |
             docs-site/package-lock.json
-            blog-site/package-lock.json
-            benchmarks-site/package-lock.json
             playground-site/package-lock.json
 
       # The playground build needs Rust + wasm32 target + wasm-bindgen-cli
@@ -94,14 +92,6 @@ jobs:
         working-directory: docs-site
         run: npm ci
 
-      - name: Install blog-site dependencies
-        working-directory: blog-site
-        run: npm ci
-
-      - name: Install benchmarks-site dependencies
-        working-directory: benchmarks-site
-        run: npm ci
-
       - name: Install playground-site dependencies
         working-directory: playground-site
         run: npm ci
@@ -117,20 +107,8 @@ jobs:
         working-directory: docs-site
         run: npm run build
 
-      - name: Build blog
-        working-directory: blog-site
-        run: npm run build
-
-      - name: Build benchmarks
-        # benchmarks-site's prebuild runs sync-benchmarks.mjs, which
-        # reuses the .corvid-source/ clone that sync-docs already
-        # populated (it does a fast git fetch + reset).
-        env:
-          CORVID_LANG_TOKEN: ${{ secrets.CORVID_LANG_TOKEN }}
-        working-directory: benchmarks-site
-        run: npm run build
-
-      - name: Build playground
+      - name: Build the checker
+        # Only the checker in this build's output is published, at /checker/.
         # playground-site's prebuild runs sync-playground-wasm.mjs, which
         # uses the same .corvid-source/ clone and builds the corvid-browser
         # crate to wasm32-unknown-unknown.
@@ -139,7 +117,7 @@ jobs:
         working-directory: playground-site
         run: npm run build
 
-      - name: Assemble public/ (landing + docs + blog + benchmarks + playground)
+      - name: Assemble public/ (the home page, the docs and the checker)
         run: node scripts/assemble-public.mjs
 
       - name: Authenticate to Google Cloud (Workload Identity Federation)
