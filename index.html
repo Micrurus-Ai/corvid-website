@@ -120,13 +120,20 @@
   /* The opening holds still while the recording is drawn across it from
      the right. `--p` runs from 0 to 1 as the reader scrolls one screen. */
   .stop { display: none; }
-  .cover .pin { height: 200svh; position: relative; }
-  .cover .stop { display: block; height: 1px; inset: 0 0 auto; position: absolute; scroll-snap-align: start; }
-  .cover .stop.second { top: 100svh; }
+  .cover main { position: relative; }
+  .cover .pin { height: 300svh; position: relative; }
+  .cover .stop { display: block; height: 1px; inset: 0 0 auto; position: absolute; scroll-snap-align: start; top: calc(var(--at) * 100svh); }
   .cover .stage { height: 100svh; overflow: hidden; position: sticky; top: 0; }
   .cover .stage .slide { inset: 0; min-height: 0; position: absolute; scroll-snap-align: none; }
   .cover #s1 { opacity: calc(1 - var(--p, 0) * .55); transform: scale(calc(1 - var(--p, 0) * .04)); }
   .cover #film-slide { background: var(--page); box-shadow: -30px 0 80px -30px rgb(0 0 0 / 45%); transform: translateX(calc((1 - var(--p, 0)) * 100%)); will-change: transform; }
+
+  /* The slides after the recording: each stays at the top once it arrives,
+     and the next rises over it. `--c` is how far a slide is covered. */
+  .cover main > .slide { background: var(--page); box-shadow: 0 -1px 0 var(--line); height: 100svh; min-height: 0; position: sticky; scroll-snap-align: none; top: 0; z-index: 1; }
+  .cover #s2 { margin-top: -100svh; }
+  .cover .slide::after { background: var(--page); content: ""; inset: 0; opacity: calc(var(--c, 0) * .7); pointer-events: none; position: absolute; }
+  .cover #s1::after { display: none; }
 
   /* 2. Two numbers. */
   .two { align-items: end; display: flex; flex-wrap: wrap; gap: clamp(28px, 8vw, 120px); justify-content: center; }
@@ -205,7 +212,6 @@
 
 <main>
 <div class="pin" id="pin">
-<i class="stop" aria-hidden="true"></i><i class="stop second" aria-hidden="true"></i>
 <div class="stage">
 <section class="slide" id="s1" aria-labelledby="t1">
   <div>
@@ -331,10 +337,21 @@
   let covers = false;
   // Where each slide is reached. The first two share one screen: the
   // second is reached one screen's scroll further on.
+  // With the slides covering one another, each is reached one screen's
+  // scroll after the one before.
   function reach(index) {
-    if (covers && index < 2) return pin.offsetTop + index * innerHeight;
+    if (covers) return pin.offsetTop + index * innerHeight;
     return slides[index].getBoundingClientRect().top + scrollY;
   }
+  // A place for the scroll to come to rest at each slide.
+  const main = document.querySelector("main");
+  slides.forEach((slide, index) => {
+    const stop = document.createElement("i");
+    stop.className = "stop";
+    stop.style.setProperty("--at", index);
+    stop.setAttribute("aria-hidden", "true");
+    main.append(stop);
+  });
   function go(index) {
     scrollTo({ top: reach(Math.max(0, Math.min(slides.length - 1, index))), behavior: moves ? "smooth" : "auto" });
   }
@@ -343,6 +360,11 @@
       const part = Math.max(0, Math.min(1, (scrollY - pin.offsetTop) / innerHeight));
       pin.style.setProperty("--p", part.toFixed(4));
       if (part > 0.5) slides[1].classList.add("on");
+      // How far each slide is covered by the one after it.
+      for (let i = 1; i < slides.length - 1; i++) {
+        const covered = Math.max(0, Math.min(1, (scrollY - reach(i)) / innerHeight));
+        slides[i].style.setProperty("--c", covered.toFixed(4));
+      }
     }
     let nearest = 0;
     for (let i = 0; i < slides.length; i++) if (reach(i) <= scrollY + innerHeight / 2) nearest = i;
