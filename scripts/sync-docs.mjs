@@ -5,7 +5,12 @@
  * Pulls the docs tree from Micrurus-Ai/Corvid-lang into docs-site/src/content/docs/
  * so Starlight can render it. Runs before `astro dev` and `astro build`.
  *
- * - Excludes docs/phases/ (historical engineering records, not user-facing).
+ * - Publishes only what a person building with Corvid reads (PUBLISHED_DIRS
+ *   and PUBLISHED_FILES below). The project's own records (proposals, launch
+ *   lists, archives, internal notes) stay on GitHub, and a link to one of
+ *   them from a published page goes there.
+ * - Gives each page a `description:` from its first paragraph, so a search
+ *   result shows what the page says and not one sentence for the whole site.
  * - Renames each section's README.md to index.md so Starlight serves it as the
  *   section landing page (e.g. /docs/book/ comes from book/README.md).
  * - Injects `title:` frontmatter from the first H1 on any file that lacks it
@@ -32,7 +37,25 @@ const CACHE_DIR = resolve(REPO_ROOT, '.corvid-source');
 const SOURCE_DOCS = join(CACHE_DIR, 'docs');
 const TARGET_DOCS = resolve(REPO_ROOT, 'docs-site/src/content/docs');
 
-const EXCLUDED_DIRS = new Set(['phases']);
+// What the website's docs publish, by name at the top of docs/. Anything
+// else there is the project's own record and is left on GitHub. A new
+// folder or page for users is added here to appear on the site.
+const PUBLISHED_DIRS = new Set([
+  'book', 'guides', 'recipes', 'reference', 'migration', 'operations',
+  'security', 'help', 'releases', 'assets',
+]);
+const PUBLISHED_FILES = new Set([
+  'README.md', 'stability.md', 'ai-operated-apps.md', 'langchain-parity.md',
+  'ml-ecosystem.md', 'developer-production-guide.md',
+]);
+// Pages inside a published folder that are written for maintainers.
+const UNPUBLISHED_PATHS = new Set(['operations/ci.md', 'operations/observability-conformance.md', 'security/stability-contract.md']);
+
+function isPublished(pathFromDocs) {
+  const parts = pathFromDocs.split('/');
+  if (UNPUBLISHED_PATHS.has(pathFromDocs)) return false;
+  return parts.length === 1 ? PUBLISHED_FILES.has(parts[0]) || PUBLISHED_DIRS.has(parts[0]) : PUBLISHED_DIRS.has(parts[0]);
+}
 
 function run(cmd, args, opts = {}) {
   const r = spawnSync(cmd, args, { stdio: 'inherit', ...opts });
@@ -73,8 +96,9 @@ function walkAndCopy(srcRoot, dstRoot) {
     const srcPath = join(srcRoot, entry);
     const isDir = statSync(srcPath).isDirectory();
 
-    if (isDir && EXCLUDED_DIRS.has(entry) && srcRoot === SOURCE_DOCS) {
-      console.log(`[sync-docs] excluded ${relative(SOURCE_DOCS, srcPath)}`);
+    const fromDocs = relative(SOURCE_DOCS, srcPath).split(/[\\/]/).join('/');
+    if (!isPublished(fromDocs)) {
+      if (srcRoot === SOURCE_DOCS) console.log(`[sync-docs] not published: ${fromDocs}`);
       continue;
     }
 
@@ -110,10 +134,7 @@ function walkAndCopy(srcRoot, dstRoot) {
 // at the docs-tree root (e.g. crates/, ROADMAP.md, .github/) is repo-level
 // content and should redirect to GitHub instead of staying as a relative
 // link that resolves to a 404 on the website.
-const DOCS_TOP_DIRS = new Set([
-  'book', 'guides', 'recipes', 'reference', 'migration', 'operations',
-  'security', 'internals', 'help', 'meta',
-]);
+const DOCS_TOP_DIRS = PUBLISHED_DIRS;
 const GITHUB_BASE = 'https://github.com/Micrurus-Ai/Corvid-lang/blob/main/';
 
 // Rewrite all Markdown link targets in the file body. Image syntax (`![alt](src)`)
@@ -159,9 +180,17 @@ function rewriteLinkTarget(target, fileDir) {
   // Only README/index at the docs root is a legitimate "docs landing" target.
   const firstSeg = webPath.split('/')[0];
   const isReadmeOrIndex = /^(README|index)(\.mdx?)?$/i.test(webPath);
+  // A page of docs/ the site does not publish (a proposal, a launch list):
+  // the link goes to it on GitHub, under docs/.
+  const underDocs = existsSync(join(SOURCE_DOCS, webPath)) || resolvedExistsInDocs(webPath);
+  if (underDocs && !isReadmeOrIndex && !isPublished(webPath.replace(/\/+$/, '')) && !isPublished(webPath.replace(/\/+$/, '') + '.md')) {
+    return `${GITHUB_BASE}docs/${webPath}${anchorSuffix}`;
+  }
   if (
     firstSeg &&
     !DOCS_TOP_DIRS.has(firstSeg) &&
+    !PUBLISHED_FILES.has(webPath) &&
+    !PUBLISHED_FILES.has(webPath + '.md') &&
     !isReadmeOrIndex
   ) {
     return `${GITHUB_BASE}${webPath}${anchorSuffix}`;
@@ -225,15 +254,44 @@ function ensureFrontmatter(content, srcPath) {
   const titleFromH1 = h1 ? h1[1].trim() : basename(srcPath, '.md').replace(/^\d+-/, '').replace(/-/g, ' ');
 
   if (fm) {
-    if (/^title:\s/m.test(fm[1])) return content;
-    const injected = `---\ntitle: ${escapeYamlString(titleFromH1)}\n${fm[1]}\n---\n${content.slice(fm[0].length)}`;
-    return injected;
+    const body = content.slice(fm[0].length);
+    const lines = [];
+    if (!/^title:\s/m.test(fm[1])) lines.push(`title: ${escapeYamlString(titleFromH1)}`);
+    const described = descriptionOf(body);
+    if (!/^description:\s/m.test(fm[1]) && described) lines.push(`description: ${escapeYamlString(described)}`);
+    if (lines.length === 0) return content;
+    return `---\n${lines.join('\n')}\n${fm[1]}\n---\n${body}`;
   }
 
   // No frontmatter — add a minimal block. Strip the first H1 since Starlight
   // renders the title from frontmatter (avoids a duplicate H1).
   const stripped = h1 ? content.replace(H1_RE, '').replace(/^\r?\n+/, '') : content;
-  return `---\ntitle: ${escapeYamlString(titleFromH1)}\n---\n\n${stripped}`;
+  const described = descriptionOf(stripped);
+  const description = described ? `description: ${escapeYamlString(described)}\n` : '';
+  return `---\ntitle: ${escapeYamlString(titleFromH1)}\n${description}---\n\n${stripped}`;
+}
+
+// A page's description for search results and link previews: its first
+// paragraph of prose, as plain text, cut at a word near 160 characters.
+// Headings, lists, tables, code, quotes and HTML are not prose; a page that
+// opens with none gets no description and falls back to the site's.
+function descriptionOf(markdown) {
+  const paragraphs = markdown.replace(/\r\n/g, '\n').replace(/```[\s\S]*?```/g, '').split(/\n\s*\n/);
+  for (const paragraph of paragraphs) {
+    const text = paragraph.trim();
+    if (!text || /^(#|[-*+] |\d+\. |\||>|<|!\[|---)/.test(text)) continue;
+    const plain = text
+      .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+      .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+      .replace(/[*_`]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (plain.length < 40) continue;
+    if (plain.length <= 160) return plain;
+    const cut = plain.slice(0, 158);
+    return cut.slice(0, cut.lastIndexOf(' ')).replace(/[,;:]$/, '') + '…';
+  }
+  return null;
 }
 
 // Every title is written as a quoted YAML string. A bare title that begins
