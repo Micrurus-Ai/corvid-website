@@ -113,7 +113,10 @@
   .play [data-in] { transition: opacity .9s var(--ease), transform .9s var(--ease); transition-delay: calc(var(--i, 0) * 160ms); }
 
   /* The recording: as large as the slide allows, with rounded corners. */
-  #film { aspect-ratio: 16 / 9; background: var(--wash); border-radius: 18px; display: block; height: auto; max-height: 62svh; max-width: min(100%, 1040px); width: auto; }
+  .film { border-radius: 16px; box-shadow: 0 0 0 1px var(--line); max-width: min(100%, 1040px); overflow: hidden; position: relative; }
+  #film { aspect-ratio: 16 / 9; background: var(--page); cursor: pointer; display: block; height: auto; max-height: 64svh; max-width: 100%; width: auto; }
+  #play { background: color-mix(in srgb, var(--page) 72%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid var(--line); border-radius: 999px; bottom: 14px; color: var(--ink); cursor: pointer; font: 11px/1 var(--mono); inset-inline-start: 14px; letter-spacing: .06em; padding: 8px 13px; position: absolute; text-transform: uppercase; }
+  #play:hover { background: var(--ink); color: var(--page); }
   #film-slide { gap: clamp(24px, 4vh, 40px); }
 
   /* The opening holds still while the recording is drawn across it from
@@ -252,11 +255,14 @@
 
 <section class="slide" id="film-slide" aria-labelledby="tf">
   <h2 id="tf" data-in>Watch it work.</h2>
-  <video id="film" data-in style="--i:1" controls muted loop playsinline preload="none" width="960" height="540" poster="/assets/board-demo-poster.jpg" aria-label="The starter task board: a goal typed in becomes cards, one sentence moves four of them, a person takes a card and drags it across, the code behind it is shown beside the same feature in TypeScript, and renaming a field is caught by the compiler">
-    <source src="/assets/board-demo.webm" type="video/webm">
-    <source src="/assets/board-demo.mp4" type="video/mp4">
-    <a href="/assets/board-demo.mp4">The recording of the board</a>
-  </video>
+  <div class="film" data-in style="--i:1">
+    <video id="film" muted loop playsinline preload="none" width="1280" height="720" poster="/assets/board-demo-poster.jpg" aria-label="The starter task board: a goal typed in becomes cards, one sentence moves four of them, a person takes a card and drags it across, the code behind it is shown beside the same feature in TypeScript, and renaming a field is caught by the compiler">
+      <source src="/assets/board-demo.webm" type="video/webm">
+      <source src="/assets/board-demo.mp4" type="video/mp4">
+      <a href="/assets/board-demo.mp4">The recording of the board</a>
+    </video>
+    <button type="button" id="play" aria-pressed="false">Play</button>
+  </div>
 </section>
 
 </div>
@@ -470,9 +476,18 @@ server helpdesk:
     if (event.key === "End") { event.preventDefault(); go(slides.length - 1); }
   });
 
-  // The recording plays by itself once its slide is on screen.
+  // The recording has one button, which plays and pauses it; pressing the
+  // picture does the same. With motion on, it starts by itself once its
+  // slide is on screen.
   const film = document.getElementById("film");
-  if (film && moves) {
+  const play = document.getElementById("play");
+  const shown = () => { play.textContent = film.paused ? "Play" : "Pause"; play.setAttribute("aria-pressed", String(!film.paused)); };
+  const turn = () => { if (film.paused) film.play().catch(() => {}); else film.pause(); };
+  film.addEventListener("play", shown);
+  film.addEventListener("pause", shown);
+  film.addEventListener("click", turn);
+  play.addEventListener("click", turn);
+  if (moves && can) {
     new IntersectionObserver((entries, watch) => {
       if (entries.some(one => one.isIntersecting)) { film.play().catch(() => {}); watch.disconnect(); }
     }, { threshold: 0.6 }).observe(film);
