@@ -169,7 +169,7 @@
 
   /* 5. A program to change, and what the checker says about it. */
   #s5 { align-items: center; gap: clamp(20px, 3.4vw, 52px); grid-template-columns: minmax(0, .68fr) minmax(0, 1.32fr); text-align: start; }
-  #s5 h2 { font-size: clamp(30px, min(4.3vw, 7.6vh), 60px); max-width: 11ch; }
+  #s5 h2 { max-width: none; white-space: nowrap; }
   #s5 .say { margin-inline: 0; max-width: 24ch; }
   #s5 .answer { margin-top: clamp(16px, 3.4vh, 34px); min-height: clamp(150px, 30vh, 230px); }
   #s5 .edit { width: 100%; }
@@ -340,8 +340,8 @@ server helpdesk:
 
 <section class="slide" id="s5" aria-labelledby="t5">
   <div>
-    <h2 id="t5" data-in>Rename a field. Every place is found.</h2>
-    <p class="say" data-in style="--i:1">Try it. Change <code>priority</code> on line 8 to another name.</p>
+    <h2 id="t5" data-in>Break it.</h2>
+    <p class="say" data-in style="--i:1">Change <code>priority</code> on line 8 to another name. Every place that used it is found.</p>
     <div class="answer" data-in style="--i:3">
       <p id="live-sum">No errors</p>
       <ol id="live-list" aria-label="What the checker found"></ol>
