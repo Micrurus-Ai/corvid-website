@@ -176,10 +176,11 @@
     .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     #next { display: none; }
   }
-  @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; scroll-snap-type: none; }
-    *, *::before, *::after { transition: none !important; }
-  }
+  /* With motion off, nothing moves by itself and nothing snaps. */
+  html:not(.play) { scroll-behavior: auto; scroll-snap-type: none; }
+  html:not(.play) *, html:not(.play) *::before, html:not(.play) *::after { transition: none !important; }
+  #motion { background: none; border: 0; bottom: 24px; color: var(--faint); cursor: pointer; font-size: 13.5px; inset-inline-start: max(24px, calc((100vw - 1080px) / 2)); padding: 6px 0; position: fixed; z-index: 9; }
+  #motion:hover { color: var(--ink); }
 </style>
 </head>
 <body>
@@ -200,6 +201,7 @@
 </header>
 
 <button type="button" id="next" aria-label="Next slide">&darr;</button>
+<button type="button" id="motion" aria-pressed="false">Motion: off</button>
 
 <main>
 <div class="pin" id="pin">
@@ -306,7 +308,12 @@
   // screen, unless the visitor asked for less motion. Without this script
   // every slide is whole and still.
   const slides = [...document.querySelectorAll(".slide")];
-  const moves = !matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window;
+  // Motion is on unless the visitor's computer asks for less, and the
+  // visitor's own choice on this page, once made, comes first.
+  const can = "IntersectionObserver" in window;
+  let chose = null;
+  try { chose = localStorage.getItem("motion"); } catch {}
+  let moves = can && (chose ? chose === "on" : !matchMedia("(prefers-reduced-motion: reduce)").matches);
   const next = document.getElementById("next");
   let at = 0;
 
@@ -321,8 +328,7 @@
   }
   // On a wide screen the recording covers the opening as the reader scrolls.
   const pin = document.getElementById("pin");
-  const covers = moves && matchMedia("(min-width: 821px)").matches;
-  if (covers) document.documentElement.classList.add("cover");
+  let covers = false;
   // Where each slide is reached. The first two share one screen: the
   // second is reached one screen's scroll further on.
   function reach(index) {
@@ -345,11 +351,28 @@
     next.textContent = last ? "\u2191" : "\u2193";
     next.setAttribute("aria-label", last ? "Back to the first slide" : "Next slide");
   }
+  // Turn motion on or off, now and for the next visit.
+  const motion = document.getElementById("motion");
+  function setMotion(on) {
+    moves = can && on;
+    covers = moves && matchMedia("(min-width: 821px)").matches;
+    document.documentElement.classList.toggle("play", moves);
+    document.documentElement.classList.toggle("cover", covers);
+    motion.textContent = moves ? "Motion: on" : "Motion: off";
+    motion.setAttribute("aria-pressed", String(moves));
+    placed();
+  }
+  motion.hidden = !can;
+  motion.addEventListener("click", () => {
+    const here = at;
+    setMotion(!moves);
+    try { localStorage.setItem("motion", moves ? "on" : "off"); } catch {}
+    scrollTo({ top: reach(here), behavior: "auto" });
+  });
   addEventListener("scroll", placed, { passive: true });
-  addEventListener("resize", placed);
-  placed();
-  if (moves) {
-    document.documentElement.classList.add("play");
+  addEventListener("resize", () => setMotion(moves));
+  setMotion(moves);
+  if (can) {
     const seen = new IntersectionObserver(entries => {
       for (const entry of entries) {
         if (!entry.isIntersecting || entry.target.classList.contains("on")) continue;
