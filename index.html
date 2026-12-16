@@ -43,151 +43,209 @@
 </script>
 
 <style>
-  /* Black, white and greys, the same as the playground. */
+  /* Black, white and greys, the same as the playground. One idea per band,
+     centered, with the product drawn in the page and not described. */
   :root {
     --page: #ffffff;
     --ink: #000000;
-    --soft: #444444;
+    --soft: #474747;
     --faint: #6b6b6b;
     --hair: rgb(0 0 0 / 8%);
     --line: rgb(0 0 0 / 14%);
-    --wash: #f5f5f5;
+    --wash: #f6f6f6;
     --card: #ffffff;
-    --code: #fcfcfc;
+    --code: #fbfbfb;
     --dots: rgb(0 0 0 / 9%);
-    --shadow: 0 0 0 1px rgb(0 0 0 / 6%), 0 2px 4px rgb(0 0 0 / 4%), 0 30px 60px -20px rgb(0 0 0 / 22%);
-    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --shadow: 0 0 0 1px rgb(0 0 0 / 7%), 0 2px 4px rgb(0 0 0 / 4%), 0 24px 48px -18px rgb(0 0 0 / 20%);
+    --lift: 0 0 0 1px rgb(0 0 0 / 8%), 0 40px 80px -24px rgb(0 0 0 / 32%);
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --mono: "SF Mono", ui-monospace, "JetBrains Mono", "Cascadia Code", Menlo, Consolas, monospace;
   }
   @media (prefers-color-scheme: dark) {
     :root {
       --page: #000000;
       --ink: #ffffff;
-      --soft: #c2c2c2;
-      --faint: #9a9a9a;
-      --hair: rgb(255 255 255 / 9%);
-      --line: rgb(255 255 255 / 18%);
-      --wash: #141414;
-      --card: #090909;
-      --code: #060606;
-      --dots: rgb(255 255 255 / 12%);
-      --shadow: 0 0 0 1px rgb(255 255 255 / 10%), 0 30px 70px -20px rgb(0 0 0);
+      --soft: #bdbdbd;
+      --faint: #969696;
+      --hair: rgb(255 255 255 / 10%);
+      --line: rgb(255 255 255 / 20%);
+      --wash: #151515;
+      --card: #0b0b0b;
+      --code: #070707;
+      --dots: rgb(255 255 255 / 13%);
+      --shadow: 0 0 0 1px rgb(255 255 255 / 11%), 0 24px 48px -18px rgb(0 0 0);
+      --lift: 0 0 0 1px rgb(255 255 255 / 14%), 0 40px 80px -24px rgb(0 0 0);
     }
   }
   * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 70px; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 72px; }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
   body {
     margin: 0;
     background: var(--page);
     color: var(--ink);
-    font: 400 16px/1.6 var(--sans);
-    letter-spacing: -.011em;
+    font: 400 17px/1.55 var(--sans);
+    letter-spacing: -.012em;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
   a { color: inherit; text-underline-offset: 3px; }
   button { font: inherit; letter-spacing: inherit; }
+  code, pre { font-family: var(--mono); letter-spacing: 0; }
   :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
   .skip { background: var(--ink); border-radius: 0 0 8px 0; color: var(--page); left: 0; padding: 8px 14px; position: absolute; top: -60px; z-index: 10; }
   .skip:focus { top: 0; }
+  .sr { border: 0; clip: rect(0 0 0 0); height: 1px; margin: -1px; overflow: hidden; padding: 0; position: absolute; width: 1px; }
+  .wrap { margin: 0 auto; max-width: 1120px; padding-inline: max(22px, env(safe-area-inset-left, 0px)) max(22px, env(safe-area-inset-right, 0px)); }
 
+  /* The bar at the top. */
   header {
-    align-items: center;
-    background: color-mix(in srgb, var(--page) 74%, transparent);
+    background: color-mix(in srgb, var(--page) 76%, transparent);
     backdrop-filter: saturate(180%) blur(18px);
     -webkit-backdrop-filter: saturate(180%) blur(18px);
     border-bottom: 1px solid var(--hair);
-    display: flex;
-    font-size: 14px;
-    gap: 10px;
-    height: 52px;
-    padding: 0 max(22px, calc((100vw - 1080px) / 2));
     position: sticky;
     top: 0;
     z-index: 5;
   }
+  header .wrap { align-items: center; display: flex; gap: 10px; height: 56px; }
   .home { align-items: center; display: flex; gap: 10px; text-decoration: none; }
   .mark { flex: none; height: 28px; width: 28px; }
-  .name { font-size: 16px; font-weight: 650; letter-spacing: -.02em; }
+  .name { font-size: 17px; font-weight: 650; letter-spacing: -.02em; }
   .grow { flex: 1; }
-  header nav { align-items: center; display: flex; gap: 4px; }
-  header nav a { color: var(--soft); padding: 6px 10px; text-decoration: none; }
-  header nav a:hover { color: var(--ink); }
-  header nav a.install { background: var(--ink); border-radius: 999px; color: var(--page); font-weight: 600; margin-inline-start: 6px; padding: 6px 14px; }
+  header nav { align-items: center; display: flex; font-size: 14.5px; gap: 2px; }
+  header nav a { border-radius: 8px; color: var(--soft); padding: 6px 11px; text-decoration: none; }
+  header nav a:hover { background: var(--wash); color: var(--ink); }
+  header nav a.get { background: var(--ink); border-radius: 999px; color: var(--page); font-weight: 600; margin-inline-start: 8px; padding: 7px 15px; }
+  header nav a.get:hover { opacity: .85; }
 
-  .hero { padding: 72px 22px 36px; text-align: center; }
-  .hero .first { border: 1px solid var(--line); border-radius: 999px; color: var(--soft); display: inline-block; font-size: 12.5px; font-weight: 500; margin: 0 0 22px; padding: 4px 12px; }
-  .hero h1 { font-size: clamp(36px, 6vw, 68px); font-weight: 700; letter-spacing: -.045em; line-height: 1.05; margin: 0 auto 18px; max-width: 14ch; }
-  .hero .lede { color: var(--soft); font-size: clamp(17px, 2vw, 21px); letter-spacing: -.015em; line-height: 1.45; margin: 0 auto; max-width: 36ch; }
-  .calls { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 30px; }
-  .call { border: 1px solid var(--line); border-radius: 999px; font-size: 15px; font-weight: 600; padding: 10px 20px; text-decoration: none; }
-  .call:hover { background: var(--wash); }
-  .call.main { background: var(--ink); border-color: var(--ink); color: var(--page); }
-  .call.main:hover { opacity: .86; }
-
-  .stage { padding: 22px 22px 0; position: relative; }
-  .stage::before {
+  /* The opening: the claim, then the product itself. */
+  .hero { overflow: hidden; padding-block: 84px 0; position: relative; text-align: center; }
+  .hero::before {
     background-image: radial-gradient(var(--dots) 1px, transparent 1px);
-    background-size: 22px 22px;
+    background-size: 24px 24px;
     content: "";
     inset: 0;
-    mask-image: radial-gradient(70% 70% at 50% 45%, #000 30%, transparent 78%);
-    -webkit-mask-image: radial-gradient(70% 70% at 50% 45%, #000 30%, transparent 78%);
+    mask-image: radial-gradient(60% 55% at 50% 62%, #000 20%, transparent 75%);
+    -webkit-mask-image: radial-gradient(60% 55% at 50% 62%, #000 20%, transparent 75%);
     pointer-events: none;
     position: absolute;
   }
-  .window { background: var(--card); border-radius: 18px; box-shadow: var(--shadow); margin: 0 auto; max-width: 980px; overflow: hidden; position: relative; }
-  .bar { align-items: center; border-bottom: 1px solid var(--hair); display: flex; gap: 14px; min-height: 42px; padding: 0 16px; }
+  .hero .wrap { position: relative; }
+  .pill { border: 1px solid var(--line); border-radius: 999px; color: var(--soft); display: inline-block; font-size: 13px; font-weight: 500; margin: 0 0 26px; padding: 5px 14px; }
+  .hero h1 { font-size: clamp(42px, 7.4vw, 88px); font-weight: 700; letter-spacing: -.052em; line-height: 1; margin: 0 auto 24px; max-width: 15ch; text-wrap: balance; }
+  .hero .lede { color: var(--soft); font-size: clamp(18px, 2.1vw, 22px); letter-spacing: -.018em; line-height: 1.4; margin: 0 auto; max-width: 34ch; text-wrap: balance; }
+  .calls { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 34px; }
+  .call { border: 1px solid var(--line); border-radius: 999px; font-size: 16px; font-weight: 600; padding: 12px 24px; text-decoration: none; transition: background .15s, opacity .15s; }
+  .call:hover { background: var(--wash); }
+  .call.main { background: var(--ink); border-color: var(--ink); color: var(--page); }
+  .call.main:hover { background: var(--ink); opacity: .85; }
+
+  /* A window, used for code and for the board. */
+  .window { background: var(--card); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; text-align: start; }
+  .bar { align-items: center; border-bottom: 1px solid var(--hair); display: flex; gap: 12px; height: 40px; padding: 0 14px; }
   .lights { display: flex; gap: 6px; }
   .lights i { border: 1px solid var(--line); border-radius: 50%; height: 10px; width: 10px; }
-  .file { color: var(--faint); font: 12.5px/1 var(--mono); letter-spacing: 0; }
-  .window video { background: var(--wash); display: block; height: auto; width: 100%; }
-  .under { color: var(--faint); font-size: 14px; margin: 18px auto 0; max-width: 64ch; padding: 0 22px; text-align: center; }
-
-  section { margin: 0 auto; max-width: 1080px; padding: 96px 22px 0; }
-  section > h2 { font-size: clamp(28px, 3.6vw, 42px); font-weight: 700; letter-spacing: -.035em; line-height: 1.12; margin: 0 0 16px; max-width: 20ch; }
-  section > p { color: var(--soft); font-size: 18px; line-height: 1.55; margin: 0 0 14px; max-width: 62ch; }
-  section > p.label, .label { color: var(--faint); font-size: 12px; font-weight: 600; letter-spacing: .06em; margin: 0 0 12px; text-transform: uppercase; }
-
-  pre { background: var(--code); color: var(--ink); font: 13.5px/1.65 var(--mono); letter-spacing: 0; margin: 0; overflow-x: auto; padding: 20px 22px; tab-size: 4; }
+  .file { color: var(--faint); font: 12px/1 var(--mono); }
+  pre { background: var(--code); color: var(--ink); font-size: 13px; line-height: 1.7; margin: 0; overflow-x: auto; padding: 18px 20px; tab-size: 4; }
   pre b { font-weight: 700; }
   pre .dim { color: var(--faint); }
-  .pair { align-items: start; display: grid; gap: 28px; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); margin-top: 34px; }
-  .pair .window { margin: 0; max-width: none; }
-  .points { display: grid; gap: 22px; list-style: none; margin: 0; padding: 0; }
-  .points li { border-top: 1px solid var(--hair); padding-top: 16px; }
-  .points code, section p code, .under code, .steps code { background: var(--wash); border-radius: 5px; font: 13.5px/1 var(--mono); letter-spacing: 0; padding: 2px 6px; }
-  .points strong { display: block; font-size: 16px; letter-spacing: -.015em; margin-bottom: 4px; }
-  .points span { color: var(--soft); font-size: 15px; line-height: 1.5; }
 
-  .commands { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); margin-top: 30px; max-width: 820px; }
-  .line { align-items: center; background: var(--card); border-radius: 14px; box-shadow: var(--shadow); display: flex; gap: 12px; padding: 6px 6px 6px 18px; }
-  .line .os { color: var(--faint); flex: none; font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; width: 104px; }
-  .line code { flex: 1; min-width: 0; font: 13.5px/1.5 var(--mono); letter-spacing: 0; overflow-x: auto; padding: 8px 0; white-space: nowrap; }
-  .line button { background: var(--wash); border: 0; border-radius: 10px; color: var(--ink); cursor: pointer; flex: none; font-size: 13px; font-weight: 600; min-width: 72px; padding: 9px 14px; }
-  .line button:hover { background: var(--ink); color: var(--page); }
-  .steps { color: var(--soft); counter-reset: step; display: grid; gap: 10px; font-size: 16px; list-style: none; margin: 28px 0 0; max-width: 62ch; padding: 0; }
-  .steps li { counter-increment: step; padding-inline-start: 34px; position: relative; }
-  .steps li::before { border: 1px solid var(--line); border-radius: 50%; color: var(--ink); content: counter(step); font-size: 12px; font-weight: 600; height: 22px; inset-inline-start: 0; line-height: 20px; position: absolute; text-align: center; top: 2px; width: 22px; }
-  .also { margin-top: 26px; }
+  /* The product, drawn: the file on the left, the board it makes on the right. */
+  .show { display: grid; grid-template-columns: minmax(0, 1fr); margin: 64px auto 0; max-width: 1040px; padding-bottom: 96px; position: relative; }
+  .show .board { box-shadow: var(--lift); margin-inline-start: 22%; }
+  .show .source { bottom: 34px; box-shadow: var(--lift); inset-inline-start: 0; position: absolute; width: 46%; }
+  .show .source pre { font-size: 12.5px; padding: 16px 18px; }
+  .board .inside { padding: 26px 28px 30px; }
+  .board h2 { font-size: 22px; letter-spacing: -.03em; margin: 0 0 2px; }
+  .board .hint { color: var(--faint); font-size: 13.5px; margin: 0 0 22px; }
+  .ask { align-items: center; border: 1px solid var(--line); border-radius: 12px; display: flex; font-size: 14px; gap: 10px; margin-bottom: 22px; max-width: 320px; padding: 8px 8px 8px 14px; }
+  .ask span { flex: 1; }
+  .ask i { background: var(--ink); border-radius: 8px; color: var(--page); display: grid; font-style: normal; height: 28px; place-items: center; width: 28px; }
+  .columns { display: grid; gap: 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .columns h3 { border-bottom: 1px solid var(--hair); color: var(--faint); font-size: 12.5px; font-weight: 600; margin: 0 0 12px; padding-bottom: 8px; }
+  .columns ul { display: grid; gap: 10px; list-style: none; margin: 0; padding: 0; }
+  .columns li { background: var(--card); border: 1px solid var(--line); border-radius: 11px; padding: 10px 12px 11px; }
+  .columns li.moved { box-shadow: 0 10px 24px -10px rgb(0 0 0 / 45%); transform: rotate(-1.2deg); }
+  .chip { background: var(--wash); border-radius: 999px; color: var(--soft); display: inline-block; font-size: 10.5px; font-weight: 600; padding: 1px 8px; }
+  .columns strong { display: block; font-size: 13.5px; letter-spacing: -.015em; line-height: 1.3; margin: 6px 0 4px; }
+  .columns small { color: var(--faint); font-size: 11.5px; }
+  .under { color: var(--faint); font-size: 14px; margin: 0 auto; max-width: 60ch; padding-bottom: 8px; text-align: center; }
+  .under code, .band p code, .steps code { background: var(--wash); border-radius: 5px; font-size: .86em; padding: 2px 6px; }
 
-  .honest { border-top: 1px solid var(--hair); display: grid; gap: 28px; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 34px; padding-top: 28px; }
-  .honest h3 { font-size: 16px; letter-spacing: -.015em; margin: 0 0 6px; }
-  .honest p { color: var(--soft); font-size: 15px; line-height: 1.5; margin: 0; }
+  /* A band: one idea, centered. */
+  .band { padding-block: 120px 0; }
+  .band > .wrap > h2 { font-size: clamp(32px, 4.6vw, 54px); font-weight: 700; letter-spacing: -.042em; line-height: 1.06; margin: 0 auto 18px; max-width: 18ch; text-align: center; text-wrap: balance; }
+  .band > .wrap > p { color: var(--soft); font-size: clamp(17px, 1.7vw, 20px); line-height: 1.5; margin: 0 auto; max-width: 56ch; text-align: center; text-wrap: balance; }
+  .eyebrow { color: var(--faint); font-size: 13px; font-weight: 600; letter-spacing: .08em; margin: 0 0 16px; text-align: center; text-transform: uppercase; }
 
-  footer { border-top: 1px solid var(--hair); color: var(--faint); display: flex; flex-wrap: wrap; font-size: 14px; gap: 8px 22px; margin: 110px auto 0; max-width: 1080px; padding: 28px 22px 48px; }
+  /* Four parts of an application, each as it is written. */
+  .parts { display: grid; gap: 18px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 56px; }
+  .part { background: var(--card); border-radius: 20px; box-shadow: var(--shadow); display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+  .part.wide { grid-column: 1 / -1; }
+  .part .say { padding: 26px 28px 20px; }
+  .part .kind { color: var(--faint); font-size: 12.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; }
+  .part h3 { font-size: 23px; letter-spacing: -.03em; line-height: 1.2; margin: 8px 0 8px; }
+  .part p { color: var(--soft); font-size: 16px; line-height: 1.5; margin: 0; max-width: 58ch; }
+  .part pre { border-top: 1px solid var(--hair); flex: 1; font-size: 12.5px; }
+
+  /* What the compiler says when one name changes. */
+  .caught { margin: 56px auto 0; max-width: 860px; }
+
+  /* The recording. */
+  .film { margin: 56px auto 0; max-width: 960px; }
+  .film video { background: var(--wash); display: block; height: auto; width: 100%; }
+
+  /* Install: one terminal, a choice of computer. */
+  .term { margin: 52px auto 0; max-width: 780px; }
+  .term .bar { gap: 6px; }
+  .term .bar button { background: none; border: 0; border-radius: 7px; color: var(--faint); cursor: pointer; font-size: 13px; padding: 5px 11px; }
+  .term .bar button[aria-pressed="true"] { background: var(--wash); color: var(--ink); font-weight: 600; }
+  .term .bar .copy { border: 1px solid var(--line); color: var(--ink); font-weight: 600; margin-inline-start: auto; }
+  .term .bar .copy:hover { background: var(--ink); color: var(--page); }
+  .term pre { font-size: 14px; line-height: 1.9; padding: 22px 24px 24px; }
+  .term pre::selection, .term pre *::selection { background: var(--ink); color: var(--page); }
+  .steps { color: var(--soft); counter-reset: step; display: grid; font-size: 16px; gap: 12px; list-style: none; margin: 34px auto 0; max-width: 560px; padding: 0; }
+  .steps li { counter-increment: step; padding-inline-start: 38px; position: relative; }
+  .steps li::before { border: 1px solid var(--line); border-radius: 50%; color: var(--ink); content: counter(step); font-size: 12.5px; font-weight: 600; height: 24px; inset-inline-start: 0; line-height: 22px; position: absolute; text-align: center; top: 1px; width: 24px; }
+
+  /* A smaller program, whole, with what it answers. */
+  .service { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); margin: 56px auto 0; max-width: 980px; }
+  .service pre { font-size: 12.5px; }
+
+  /* Where Corvid is. */
+  .facts { display: grid; gap: 18px; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 52px; }
+  .facts a { background: var(--card); border-radius: 18px; box-shadow: var(--shadow); display: block; padding: 24px 26px 26px; text-decoration: none; transition: transform .18s; }
+  .facts a:hover { transform: translateY(-3px); }
+  .facts h3 { font-size: 18px; letter-spacing: -.02em; margin: 0 0 6px; }
+  .facts p { color: var(--soft); font-size: 15px; line-height: 1.5; margin: 0; }
+  .facts span { color: var(--ink); display: inline-block; font-size: 14px; font-weight: 600; margin-top: 14px; }
+
+  /* The close: the claim once more, in the page's opposite colors. */
+  .close { background: var(--ink); border-radius: 28px; color: var(--page); margin-top: 130px; padding: 84px 28px 88px; text-align: center; }
+  .close h2 { font-size: clamp(32px, 4.8vw, 58px); font-weight: 700; letter-spacing: -.045em; line-height: 1.04; margin: 0 auto 16px; max-width: 16ch; text-wrap: balance; }
+  .close p { font-size: 19px; margin: 0 auto; max-width: 44ch; opacity: .72; text-wrap: balance; }
+  .close .call { border-color: color-mix(in srgb, var(--page) 34%, transparent); }
+  .close .call:hover { background: color-mix(in srgb, var(--page) 14%, transparent); }
+  .close .call.main { background: var(--page); border-color: var(--page); color: var(--ink); }
+  .close .call.main:hover { background: var(--page); }
+
+  footer { color: var(--faint); font-size: 14px; padding-block: 40px 56px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 22px; }
   footer a { color: var(--soft); text-decoration: none; }
   footer a:hover { color: var(--ink); }
-  .sr { border: 0; clip: rect(0 0 0 0); height: 1px; margin: -1px; overflow: hidden; padding: 0; position: absolute; width: 1px; }
 
-  @media (max-width: 860px) {
-    .pair, .honest { grid-template-columns: minmax(0, 1fr); }
-    header nav a:not(.install) { display: none; }
-    section { padding-top: 72px; }
-    .line { flex-wrap: wrap; padding: 12px 14px; }
-    .line .os { width: 100%; }
-    .line code { flex-basis: 100%; max-width: 100%; }
+  @media (max-width: 900px) {
+    header nav a:not(.get) { display: none; }
+    .hero { padding-top: 60px; }
+    .show { margin-top: 48px; padding-bottom: 0; }
+    .show .board { margin-inline-start: 0; }
+    .show .source { inset: auto; margin-top: 18px; position: static; width: auto; }
+    .columns { grid-template-columns: minmax(0, 1fr); }
+    .columns .later { display: none; }
+    .band { padding-top: 88px; }
+    .parts, .facts { grid-template-columns: minmax(0, 1fr); }
+    .close { border-radius: 22px; margin-top: 96px; padding: 60px 20px 64px; }
   }
 </style>
 </head>
@@ -195,113 +253,161 @@
 <a class="skip" href="#main">Skip to the page</a>
 
 <header>
-  <a class="home" href="/" aria-label="Corvid, home">
-    <svg class="mark" aria-hidden="true" viewBox="0 0 279 279" xmlns="http://www.w3.org/2000/svg"><circle cx="139.15" cy="139.15" r="139.15" fill="var(--page)"/><path d="M232.852 36.5582C258.333 59.8989 276.436 94.0154 278.215 128.895C279.429 167.249 268.406 203.909 242.12 232.438C239.823 234.867 237.491 237.245 235.097 239.578C234.562 240.158 234.027 240.738 233.475 241.336C219.148 256.528 198.837 266.542 179.097 272.578C177.84 272.966 177.84 272.966 176.558 273.361C147.162 282.003 115.533 279.091 87.0966 268.578C86.7424 257.126 87.3494 246.757 90.0966 235.578C90.6714 233.188 91.2456 230.797 91.8192 228.406C92.7607 224.487 93.7084 220.569 94.671 216.655C94.9687 215.443 95.2664 214.23 95.5731 212.981C95.8421 211.893 96.111 210.804 96.3881 209.683C99.8862 194.352 99.4903 179.252 91.3349 165.539C85.9097 156.948 77.9796 151.842 68.0966 149.578C65.0882 149.111 62.1356 148.819 59.0966 148.578C59.4266 147.588 59.7566 146.598 60.0966 145.578C61.0402 145.431 61.0402 145.431 62.0028 145.281C62.8588 145.132 63.7147 144.982 64.5966 144.828C65.8495 144.619 65.8495 144.619 67.1278 144.406C74.2304 142.425 79.6476 138.684 85.0966 133.828C85.7054 133.298 86.3143 132.768 86.9416 132.222C90.1998 129.359 93.2965 126.413 96.2841 123.266C103.296 116.058 111.94 110.771 122.147 110.277C123.568 110.258 124.989 110.254 126.409 110.266C127.157 110.271 127.904 110.277 128.675 110.283C142.024 110.575 151.475 116.203 160.647 125.711C167.728 134 173.665 143.246 179.472 152.453C183.172 158.287 187.133 163.886 191.222 169.453C191.796 170.238 192.37 171.023 192.961 171.832C199.003 180.835 199.003 180.835 207.097 187.578C206.71 186.658 206.323 185.737 205.925 184.789C196.101 161.068 189.674 133.761 199.538 108.953C206.105 94.8146 215.893 84.8157 230.522 79.2579C234.721 78.1492 238.793 78.2486 243.097 78.5782C243.097 77.9182 243.097 77.2582 243.097 76.5782C242.127 76.6607 241.158 76.7432 240.159 76.8282C230.261 76.7884 220.516 69.1532 213.842 62.5033C210.765 59.3697 207.717 56.2088 204.686 53.0306C191.878 39.6527 177.37 29.8366 158.284 29.2657C142.122 29.6144 130.437 36.5621 119.097 47.5782C118.455 48.1467 117.813 48.7152 117.151 49.3009C109.554 56.2783 103.979 65.175 98.0966 73.5782C96.9208 75.2514 95.745 76.9246 94.5692 78.5978C90.5314 84.3536 86.5032 90.1161 82.4901 95.8893C69.008 115.276 54.2582 133.36 38.0966 150.578C37.1781 151.56 37.1781 151.56 36.2411 152.563C32.1532 156.796 27.6735 160.473 23.0888 164.156C20.9662 165.874 18.8709 167.606 16.7919 169.375C16.2481 169.836 15.7044 170.297 15.1442 170.772C13.604 172.081 12.067 173.394 10.5302 174.707C8.09658 176.578 8.09658 176.578 6.09658 176.578C5.44777 174.037 4.80245 171.496 4.15908 168.953C3.97668 168.24 3.79428 167.528 3.60635 166.793C3.4291 166.091 3.25185 165.388 3.06924 164.664C2.82572 163.706 2.82572 163.706 2.57729 162.728C-4.70783 130.147 4.07242 94.3256 21.1005 66.2774C23.0241 63.3148 25.0204 60.4356 27.0966 57.5782C27.6754 56.7751 28.2542 55.972 28.8505 55.1446C51.4609 25.4043 84.3176 6.93647 121.097 1.57822C122.261 1.38293 122.261 1.38293 123.448 1.18369C162.59 -4.48356 203.775 10.6703 232.852 36.5582Z" fill="var(--ink)"/><circle cx="125.5" cy="135.5" r="12.5" fill="var(--page)"/><circle cx="157.5" cy="61.5" r="12.5" fill="var(--ink)"/><circle cx="157.5" cy="61.5" r="2.5" fill="var(--page)"/><circle cx="125.5" cy="135.5" r="2.5" fill="var(--ink)"/></svg>
-    <span class="name">Corvid</span>
-  </a>
-  <span class="grow"></span>
-  <nav aria-label="Site">
-    <a href="https://demo.corvid-lang.org/">Playground</a>
-    <a href="/docs">Docs</a>
-    <a href="https://github.com/Micrurus-Ai/Corvid-lang">GitHub</a>
-    <a class="install" href="#install">Install</a>
-  </nav>
+  <div class="wrap">
+    <a class="home" href="/" aria-label="Corvid, home">
+      <svg class="mark" aria-hidden="true" viewBox="0 0 279 279" xmlns="http://www.w3.org/2000/svg"><circle cx="139.15" cy="139.15" r="139.15" fill="var(--page)"/><path d="M232.852 36.5582C258.333 59.8989 276.436 94.0154 278.215 128.895C279.429 167.249 268.406 203.909 242.12 232.438C239.823 234.867 237.491 237.245 235.097 239.578C234.562 240.158 234.027 240.738 233.475 241.336C219.148 256.528 198.837 266.542 179.097 272.578C177.84 272.966 177.84 272.966 176.558 273.361C147.162 282.003 115.533 279.091 87.0966 268.578C86.7424 257.126 87.3494 246.757 90.0966 235.578C90.6714 233.188 91.2456 230.797 91.8192 228.406C92.7607 224.487 93.7084 220.569 94.671 216.655C94.9687 215.443 95.2664 214.23 95.5731 212.981C95.8421 211.893 96.111 210.804 96.3881 209.683C99.8862 194.352 99.4903 179.252 91.3349 165.539C85.9097 156.948 77.9796 151.842 68.0966 149.578C65.0882 149.111 62.1356 148.819 59.0966 148.578C59.4266 147.588 59.7566 146.598 60.0966 145.578C61.0402 145.431 61.0402 145.431 62.0028 145.281C62.8588 145.132 63.7147 144.982 64.5966 144.828C65.8495 144.619 65.8495 144.619 67.1278 144.406C74.2304 142.425 79.6476 138.684 85.0966 133.828C85.7054 133.298 86.3143 132.768 86.9416 132.222C90.1998 129.359 93.2965 126.413 96.2841 123.266C103.296 116.058 111.94 110.771 122.147 110.277C123.568 110.258 124.989 110.254 126.409 110.266C127.157 110.271 127.904 110.277 128.675 110.283C142.024 110.575 151.475 116.203 160.647 125.711C167.728 134 173.665 143.246 179.472 152.453C183.172 158.287 187.133 163.886 191.222 169.453C191.796 170.238 192.37 171.023 192.961 171.832C199.003 180.835 199.003 180.835 207.097 187.578C206.71 186.658 206.323 185.737 205.925 184.789C196.101 161.068 189.674 133.761 199.538 108.953C206.105 94.8146 215.893 84.8157 230.522 79.2579C234.721 78.1492 238.793 78.2486 243.097 78.5782C243.097 77.9182 243.097 77.2582 243.097 76.5782C242.127 76.6607 241.158 76.7432 240.159 76.8282C230.261 76.7884 220.516 69.1532 213.842 62.5033C210.765 59.3697 207.717 56.2088 204.686 53.0306C191.878 39.6527 177.37 29.8366 158.284 29.2657C142.122 29.6144 130.437 36.5621 119.097 47.5782C118.455 48.1467 117.813 48.7152 117.151 49.3009C109.554 56.2783 103.979 65.175 98.0966 73.5782C96.9208 75.2514 95.745 76.9246 94.5692 78.5978C90.5314 84.3536 86.5032 90.1161 82.4901 95.8893C69.008 115.276 54.2582 133.36 38.0966 150.578C37.1781 151.56 37.1781 151.56 36.2411 152.563C32.1532 156.796 27.6735 160.473 23.0888 164.156C20.9662 165.874 18.8709 167.606 16.7919 169.375C16.2481 169.836 15.7044 170.297 15.1442 170.772C13.604 172.081 12.067 173.394 10.5302 174.707C8.09658 176.578 8.09658 176.578 6.09658 176.578C5.44777 174.037 4.80245 171.496 4.15908 168.953C3.97668 168.24 3.79428 167.528 3.60635 166.793C3.4291 166.091 3.25185 165.388 3.06924 164.664C2.82572 163.706 2.82572 163.706 2.57729 162.728C-4.70783 130.147 4.07242 94.3256 21.1005 66.2774C23.0241 63.3148 25.0204 60.4356 27.0966 57.5782C27.6754 56.7751 28.2542 55.972 28.8505 55.1446C51.4609 25.4043 84.3176 6.93647 121.097 1.57822C122.261 1.38293 122.261 1.38293 123.448 1.18369C162.59 -4.48356 203.775 10.6703 232.852 36.5582Z" fill="var(--ink)"/><circle cx="125.5" cy="135.5" r="12.5" fill="var(--page)"/><circle cx="157.5" cy="61.5" r="12.5" fill="var(--ink)"/><circle cx="157.5" cy="61.5" r="2.5" fill="var(--page)"/><circle cx="125.5" cy="135.5" r="2.5" fill="var(--ink)"/></svg>
+      <span class="name">Corvid</span>
+    </a>
+    <span class="grow"></span>
+    <nav aria-label="Site">
+      <a href="https://demo.corvid-lang.org/">Playground</a>
+      <a href="/docs">Docs</a>
+      <a href="https://github.com/Micrurus-Ai/Corvid-lang">GitHub</a>
+      <a class="get" href="#install">Install</a>
+    </nav>
+  </div>
 </header>
 
 <main id="main">
 <div class="hero">
-  <p class="first">One program. One compiler.</p>
-  <h1>Build the whole app in one language.</h1>
-  <p class="lede">Interface, backend, database and AI, written once and kept in step as your code changes.</p>
-  <div class="calls">
-    <a class="call main" href="https://demo.corvid-lang.org/">Try it in your browser</a>
-    <a class="call" href="#install">Install Corvid</a>
-  </div>
-</div>
+  <div class="wrap">
+    <p class="pill">One program. One compiler.</p>
+    <h1>Build the whole app in one language.</h1>
+    <p class="lede">Interface, backend, database and AI, written once and kept in step as your code changes.</p>
+    <div class="calls">
+      <a class="call main" href="https://demo.corvid-lang.org/">Try it in your browser</a>
+      <a class="call" href="#install">Install Corvid</a>
+    </div>
 
-<div class="stage">
-  <div class="window">
-    <div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="file">corvid new board</span></div>
-    <video id="film" controls muted loop playsinline preload="none" width="960" height="540" poster="/assets/board-demo-poster.jpg" aria-label="The starter task board: a goal typed in becomes cards, one sentence moves four of them, a person takes a card and drags it across, the code behind it is shown beside the same feature in TypeScript, and renaming a field is caught by the compiler">
-      <source src="/assets/board-demo.webm" type="video/webm">
-      <source src="/assets/board-demo.mp4" type="video/mp4">
-      <a href="/assets/board-demo.mp4">The recording of the board</a>
-    </video>
-  </div>
-</div>
-<p class="under">The board made by <code>corvid new board</code>, one Corvid file. A goal becomes cards. One sentence moves four of them, each through the same action as its button. Rename a field, and every place that breaks is pointed at.</p>
-
-<section aria-labelledby="why">
-  <p class="label">Why</p>
-  <h2 id="why">Four codebases, or one program.</h2>
-  <p>Most AI products today are four codebases held together with glue: a frontend, a backend, a database layer and an AI library, each with its own types, its own validation and its own bugs where they meet.</p>
-  <p>Corvid replaces all of it with one program and one compiler. You write the app once. Corvid gives you the web pages, the API, the database, the AI calls, the typed clients and the tests, and keeps every part in sync as your code changes.</p>
-</section>
-
-<section aria-labelledby="code">
-  <p class="label">As it is written</p>
-  <h2 id="code">One file. Every part of the app.</h2>
-  <p>Part of the board above. The whole file is 250 lines of code.</p>
-  <div class="pair">
-    <div class="window">
-      <div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="file">main.cor</span></div>
-<pre data-corvid tabindex="0" aria-label="Part of the board's source">table Card:
+    <div class="show">
+      <div class="window board" role="img" aria-label="The task board that corvid new board makes: a box to type a goal into, and cards in three columns, Planned, In progress and Done">
+        <div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="file">127.0.0.1:8080</span></div>
+        <div class="inside" aria-hidden="true">
+          <h2>Project board</h2>
+          <p class="hint">Tell the board what changed, or drag a card to its column.</p>
+          <div class="ask"><span>Launch the newsletter</span><i>&uarr;</i></div>
+          <div class="columns">
+            <div><h3>Planned</h3><ul>
+              <li><span class="chip">Chore</span><strong>Plan the release</strong><small>2 points</small></li>
+              <li><span class="chip">Research</span><strong>Research newsletter platforms</strong><small>3 points</small></li>
+              <li class="later"><span class="chip">Chore</span><strong>Set up email service</strong><small>3 points</small></li>
+            </ul></div>
+            <div><h3>In progress</h3><ul>
+              <li class="moved"><span class="chip">Feature</span><strong>Build signup form</strong><small>5 points</small></li>
+              <li class="later"><span class="chip">Fix</span><strong>Review the changes</strong><small>3 points</small></li>
+            </ul></div>
+            <div><h3>Done</h3><ul>
+              <li class="later"><span class="chip">Chore</span><strong>Write and design first issue</strong><small>5 points</small></li>
+            </ul></div>
+          </div>
+        </div>
+      </div>
+      <div class="window source">
+        <div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="file">src/main.cor</span></div>
+<pre data-corvid tabindex="0" aria-label="The start of the board's source">table Card:
     key id: Int numbered
     title: String where len_between(1, 80) and not_blank
     label: Label
     points: Int where between(1, 13)
     owner: String
     column: Column
-    position: Int where between(0, 500)
+    position: Int where between(0, 500)</pre>
+      </div>
+    </div>
+    <p class="under">The board made by <code>corvid new board</code>, from one Corvid file of 250 lines.</p>
+  </div>
+</div>
 
-action move_card(move: MoveCard) -&gt; Result&lt;Card, Conflict&lt;Card&gt;&gt; requires permission("board.edit"):
+<section class="band" aria-labelledby="why">
+  <div class="wrap">
+    <p class="eyebrow">Why</p>
+    <h2 id="why">Four codebases, or one program.</h2>
+    <p>Most AI products today are four codebases held together with glue: a frontend, a backend, a database layer and an AI library, each with its own types, its own validation and its own bugs where they meet. Corvid replaces all of it with one program and one compiler.</p>
+
+    <div class="parts">
+      <div class="part">
+        <div class="say"><span class="kind">Database</span><h3>A table, with its rules.</h3><p>A title of 1 to 80 characters and 1 to 13 points are checked on the page's form, in the API and on what a model returns.</p></div>
+<pre data-corvid tabindex="0" aria-label="The table">table Card:
+    key id: Int numbered
+    title: String where len_between(1, 80) and not_blank
+    label: Label
+    points: Int where between(1, 13)</pre>
+      </div>
+      <div class="part">
+        <div class="say"><span class="kind">AI</span><h3>A model call that returns a type.</h3><p>The prompt returns a list of cards, not text to parse. A new project answers it from recorded answers, with no API key.</p></div>
+<pre data-corvid tabindex="0" aria-label="The prompt">prompt plan(goal: String) -&gt; List&lt;NewCard&gt;:
+    """
+    Break this goal into three to five tasks. Give each
+    a short title of a few words, a label (Feature, Fix,
+    Chore or Research) and an estimate in points from
+    1 to 13: {goal}
+    """</pre>
+      </div>
+      <div class="part wide">
+        <div class="say"><span class="kind">Backend</span><h3>An action, declared once.</h3><p>The button on the page, the JSON endpoint and the assistant all move a card through it, and only someone allowed to edit the board may.</p></div>
+<pre data-corvid tabindex="0" aria-label="The action">action move_card(move: MoveCard) -&gt; Result&lt;Card, Conflict&lt;Card&gt;&gt; requires permission("board.edit"):
     assistants: confirm "Move a project card to the selected column and position."
     return match Card.get(move.card):
         Some(card) -&gt; Card.save(Card {column: move.to, position: move.position, revision: move.revision, ..card})
-        None -&gt; Err(Deleted)
-
-prompt plan(goal: String) -&gt; List&lt;NewCard&gt;:
-    """
-    Break this goal into three to five tasks. Give each a short title of a few words,
-    a label (Feature, Fix, Chore or Research) and an estimate in points from 1 to 13: {goal}
-    """
-
-calc move_button(card: Card, to: Column, position: Int, label: String) -&gt; View:
+        None -&gt; Err(Deleted)</pre>
+      </div>
+      <div class="part wide">
+        <div class="say"><span class="kind">Interface</span><h3>A button made from the action.</h3><p>It cannot send what the action does not take. Change the action's input, and the compiler points at the button.</p></div>
+<pre data-corvid tabindex="0" aria-label="The button">calc move_button(card: Card, to: Column, position: Int, label: String) -&gt; View:
     return View(button_for(move_card, MoveCard(card.id, to, position, card.revision), label))</pre>
+      </div>
     </div>
-    <ul class="points">
-      <li><strong><code>table Card</code> is the database.</strong><span>Its rules, a title of 1 to 80 characters and 1 to 13 points, are checked on the page's form, in the API and on what a model returns.</span></li>
-      <li><strong><code>action move_card</code> is declared once.</strong><span>The button on the page, the JSON endpoint and the assistant all move a card through it, and only someone allowed to edit the board may.</span></li>
-      <li><strong><code>prompt plan</code> is the AI call.</strong><span>It returns a list of cards, not text to parse.</span></li>
-      <li><strong><code>move_button</code> is the interface.</strong><span>The button is made from the action, so it cannot send what the action does not take.</span></li>
-    </ul>
   </div>
 </section>
 
-<section id="install" aria-labelledby="try">
-  <p class="label">Try it in one minute</p>
-  <h2 id="try">Install, then run the board.</h2>
-  <div class="commands">
-    <div class="line"><span class="os">macOS, Linux</span><code>curl -fsSL https://corvid-lang.org/install | sh</code><button type="button" data-copy>Copy</button></div>
-    <div class="line"><span class="os">Windows</span><code>irm https://corvid-lang.org/install.ps1 | iex</code><button type="button" data-copy>Copy</button></div>
-    <div class="line"><span class="os">Then</span><code>corvid new board &amp;&amp; cd board &amp;&amp; corvid serve --dev-sign-in</code><button type="button" data-copy>Copy</button></div>
+<section class="band" aria-labelledby="film-title">
+  <div class="wrap">
+    <p class="eyebrow">One minute</p>
+    <h2 id="film-title">Watch the board work.</h2>
+    <p>A goal becomes cards. One sentence moves four of them, each through the same action as its button. Rename a field, and every place that breaks is pointed at.</p>
+    <div class="window film">
+      <video id="film" controls muted loop playsinline preload="none" width="960" height="540" poster="/assets/board-demo-poster.jpg" aria-label="The starter task board: a goal typed in becomes cards, one sentence moves four of them, a person takes a card and drags it across, the code behind it is shown beside the same feature in TypeScript, and renaming a field is caught by the compiler">
+        <source src="/assets/board-demo.webm" type="video/webm">
+        <source src="/assets/board-demo.mp4" type="video/mp4">
+        <a href="/assets/board-demo.mp4">The recording of the board</a>
+      </video>
+    </div>
   </div>
-  <p class="sr" role="status" aria-live="polite" id="copied"></p>
-  <ol class="steps">
-    <li>Open <code>http://127.0.0.1:8080</code>.</li>
-    <li>On the sign-in page, type any name and tick <code>editor</code>. The board is there.</li>
-    <li>No API key is needed. A new project runs on recorded AI answers until you plug in a real model.</li>
-  </ol>
-  <p class="also">Nothing to install: the <a href="https://demo.corvid-lang.org/">playground</a> checks a Corvid program in your browser as you type. It checks a program; it does not run it.</p>
 </section>
 
-<section aria-labelledby="small">
-  <p class="label">A smaller one</p>
-  <h2 id="small">A whole service in 28 lines.</h2>
-  <p>A database table with generated migrations, input validation that names the exact field that failed, an AI model call, and a typed JSON API. No framework, no ORM, no schema files, no client to write by hand.</p>
-  <div class="pair">
-    <div class="window">
-      <div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="file">helpdesk.cor</span></div>
+<section class="band" id="install" aria-labelledby="try">
+  <div class="wrap">
+    <p class="eyebrow">Try it in one minute</p>
+    <h2 id="try">Install, then run the board.</h2>
+    <p>No API key is needed. A new project runs on recorded AI answers until you plug in a real model.</p>
+    <div class="window term">
+      <div class="bar">
+        <button type="button" data-os="unix" aria-pressed="true">macOS and Linux</button>
+        <button type="button" data-os="windows" aria-pressed="false">Windows</button>
+        <button type="button" class="copy" id="copy">Copy</button>
+      </div>
+<pre id="commands" tabindex="0" aria-label="The commands to install Corvid and run the board"><span class="dim">$</span> <span id="first">curl -fsSL https://corvid-lang.org/install | sh</span>
+<span class="dim">$</span> corvid new board
+<span class="dim">$</span> cd board
+<span class="dim">$</span> corvid serve --dev-sign-in</pre>
+    </div>
+    <p class="sr" role="status" aria-live="polite" id="copied"></p>
+    <ol class="steps">
+      <li>Open <code>http://127.0.0.1:8080</code>.</li>
+      <li>On the sign-in page, type any name and tick <code>editor</code>.</li>
+      <li>The board is there. Type a goal, and it becomes cards.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="small">
+  <div class="wrap">
+    <p class="eyebrow">A smaller one</p>
+    <h2 id="small">A whole service in 28 lines.</h2>
+    <p>A database table with generated migrations, input validation that names the exact field that failed, an AI model call, and a typed JSON API. No framework, no ORM, no schema files, no client to write by hand.</p>
+    <div class="service">
+      <div class="window">
+        <div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="file">helpdesk.cor</span></div>
 <pre data-corvid tabindex="0" aria-label="A whole service">database desk:
     engine: sqlite
     location: "desk.sqlite"
@@ -330,60 +436,77 @@ traces: none
 server helpdesk:
     route POST "/tickets" body NewTicket -&gt; json String:
         return open_ticket(body)</pre>
-    </div>
-    <div class="window">
-      <div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="file">a good request, and a bad one</span></div>
-<pre tabindex="0" aria-label="Two requests and their answers"><span class="dim">$ curl -X POST localhost:8080/tickets \
-    -H 'content-type: application/json' \
-    -d '{"customer":"Anna","message":"My
-        invoice is wrong and payroll
-        runs tomorrow"}'</span>
+      </div>
+      <div class="window">
+        <div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="file">a good request, and a refused one</span></div>
+<pre tabindex="0" aria-label="Two requests and their answers"><span class="dim">$ curl -X POST localhost:8080/tickets -H 'content-type: application/json' \
+    -d '{"customer":"Anna","message":"My invoice is wrong and payroll runs tomorrow"}'</span>
 "Ticket 1 is Urgent"
 
-<span class="dim">$ curl -X POST localhost:8080/tickets \
-    -H 'content-type: application/json' \
+<span class="dim">$ curl -X POST localhost:8080/tickets -H 'content-type: application/json' \
     -d '{"customer":"","message":"hi"}'</span>
-{"detail":"at `customer`: expected
-  text of 1 to 80 characters,
-  found \"\"",
- "error":"invalid_body",
- "path":"customer"}</pre>
+{"detail":"at `customer`: expected text of 1 to 80 characters, found \"\"",
+ "error":"invalid_body","path":"customer"}</pre>
+      </div>
     </div>
   </div>
 </section>
 
-<section aria-labelledby="today">
-  <p class="label">Where it is</p>
-  <h2 id="today">Early, and said plainly.</h2>
-  <p>Corvid is at version 0.2 and is built in the open. What this page says runs today, and has a test behind it in the repository.</p>
-  <div class="honest">
-    <div><h3>What works today</h3><p>One page lists each feature, where it runs and the test that holds it. <a href="https://github.com/Micrurus-Ai/Corvid-lang/blob/main/docs/reference/what-works-today.md">Read it</a>.</p></div>
-    <div><h3>What comes next</h3><p>One page for where Corvid is and what each later version brings. <a href="https://github.com/Micrurus-Ai/Corvid-lang/blob/main/ROADMAP.md">The roadmap</a>.</p></div>
-    <div><h3>What may change</h3><p>A program that works on one release works on the next, or you are warned and given a tool that moves it. <a href="https://github.com/Micrurus-Ai/Corvid-lang/blob/main/docs/stability.md">The promise</a>.</p></div>
+<section class="band" aria-labelledby="today">
+  <div class="wrap">
+    <p class="eyebrow">Where it is</p>
+    <h2 id="today">Early, and said plainly.</h2>
+    <p>Corvid is at version 0.2 and is built in the open. What this page says runs today, and has a test behind it in the repository.</p>
+    <div class="facts">
+      <a href="https://github.com/Micrurus-Ai/Corvid-lang/blob/main/docs/reference/what-works-today.md"><h3>What works today</h3><p>Each feature, where it runs and the test that holds it.</p><span>Read the list &rarr;</span></a>
+      <a href="https://github.com/Micrurus-Ai/Corvid-lang/blob/main/ROADMAP.md"><h3>What comes next</h3><p>Where Corvid is, and what each later version brings.</p><span>See the roadmap &rarr;</span></a>
+      <a href="https://github.com/Micrurus-Ai/Corvid-lang/blob/main/docs/stability.md"><h3>What may change</h3><p>A program that works on one release works on the next, or you are warned and given a tool that moves it.</p><span>Read the promise &rarr;</span></a>
+    </div>
+
+    <div class="close">
+      <h2>One language for the whole app.</h2>
+      <p>Change one line in your browser and see what Corvid catches, or install it and run the board.</p>
+      <div class="calls">
+        <a class="call main" href="https://demo.corvid-lang.org/">Try it in your browser</a>
+        <a class="call" href="#install">Install Corvid</a>
+      </div>
+    </div>
   </div>
 </section>
 </main>
 
 <footer>
-  <span>Corvid, by Micrurus AI</span>
-  <span class="grow"></span>
-  <a href="https://demo.corvid-lang.org/">Playground</a>
-  <a href="/docs">Docs</a>
-  <a href="https://github.com/Micrurus-Ai/Corvid-lang">GitHub</a>
-  <a href="https://github.com/Micrurus-Ai/Corvid-lang/blob/main/CONTRIBUTING.md">Contribute</a>
+  <div class="wrap">
+    <span>Corvid, by Micrurus AI</span>
+    <span class="grow"></span>
+    <a href="https://demo.corvid-lang.org/">Playground</a>
+    <a href="/docs">Docs</a>
+    <a href="https://github.com/Micrurus-Ai/Corvid-lang">GitHub</a>
+    <a href="https://github.com/Micrurus-Ai/Corvid-lang/blob/main/CONTRIBUTING.md">Contribute</a>
+  </div>
 </footer>
 
 <script>
-  // Copy a command, and say so to a screen reader as well as on the button.
-  for (const button of document.querySelectorAll("[data-copy]")) {
-    button.addEventListener("click", async () => {
-      const command = button.previousElementSibling.textContent;
-      try { await navigator.clipboard.writeText(command); } catch { return; }
-      button.textContent = "Copied";
-      document.getElementById("copied").textContent = "Copied: " + command;
-      setTimeout(() => { button.textContent = "Copy"; }, 1500);
+  // The install command for the computer chosen, and a button that copies
+  // all four commands and says so to a screen reader as well.
+  const first = { unix: "curl -fsSL https://corvid-lang.org/install | sh", windows: "irm https://corvid-lang.org/install.ps1 | iex" };
+  const rest = ["corvid new board", "cd board", "corvid serve --dev-sign-in"];
+  let chosen = "unix";
+  for (const button of document.querySelectorAll("[data-os]")) {
+    button.addEventListener("click", () => {
+      chosen = button.dataset.os;
+      document.getElementById("first").textContent = first[chosen];
+      for (const other of document.querySelectorAll("[data-os]")) other.setAttribute("aria-pressed", String(other === button));
     });
   }
+  const copy = document.getElementById("copy");
+  copy.addEventListener("click", async () => {
+    const commands = [first[chosen], ...rest].join("\n");
+    try { await navigator.clipboard.writeText(commands); } catch { return; }
+    copy.textContent = "Copied";
+    document.getElementById("copied").textContent = "Copied the four commands.";
+    setTimeout(() => { copy.textContent = "Copy"; }, 1500);
+  });
   // The recording plays by itself once it is on screen, unless the visitor
   // asked for less motion. Its controls pause it either way.
   const film = document.getElementById("film");
