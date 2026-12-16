@@ -159,10 +159,23 @@
   .ghost { height: min(92vh, 78vw); inset: 50% auto auto 50%; opacity: .045; pointer-events: none; position: absolute; transform: translate(-50%, -50%); width: auto; z-index: -1; }
   .keys { color: var(--faint); font: 12px/1 var(--mono); letter-spacing: .04em; margin: 0; }
 
-  /* 5. What the compiler says. */
-  .said { font: clamp(12.5px, 1.25vw, 15px)/1.75 var(--mono); margin: 0; max-width: 100%; overflow-x: auto; text-align: start; }
-  .said b { font-weight: 700; }
-  .said span { color: var(--faint); }
+  /* 5. A program to change, and what the checker says about it. */
+  #s5 { align-items: center; gap: clamp(24px, 4.6vw, 64px); grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); text-align: start; }
+  #s5 h2 { font-size: clamp(30px, min(4.3vw, 7.6vh), 60px); max-width: 11ch; }
+  #s5 .say { margin-inline: 0; max-width: 24ch; }
+  #s5 .answer { margin-top: clamp(16px, 3.4vh, 34px); min-height: clamp(150px, 30vh, 230px); }
+  #s5 .edit { width: 100%; }
+  #live-source { background: none; border: 1px solid var(--line); border-radius: 14px; color: var(--ink); display: block; font: clamp(9px, min(1.02vw, 1.66vh), 13.5px)/1.55 var(--mono); padding: clamp(10px, 1.6vh, 16px) clamp(12px, 1.4vw, 18px); resize: none; tab-size: 4; white-space: pre; width: 100%; overflow: auto; }
+  #live-source:focus-visible { border-color: var(--ink); outline: none; }
+  .acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  .acts button { background: none; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); cursor: pointer; font-size: 13.5px; font-weight: 600; padding: 7px 15px; }
+  .acts button:hover { background: var(--ink); color: var(--page); }
+  #live-sum { font: 400 clamp(22px, min(2.6vw, 4.6vh), 36px)/1.1 var(--serif); letter-spacing: -.015em; margin: 0 0 clamp(10px, 2vh, 18px); }
+  #live-list { display: grid; gap: clamp(8px, 1.6vh, 14px); list-style: none; margin: 0; padding: 0; }
+  #live-list li { border-top: 1px solid var(--line); font-size: clamp(13px, min(1.3vw, 2.2vh), 15.5px); line-height: 1.45; padding-top: clamp(8px, 1.6vh, 14px); }
+  #live-list b { color: var(--faint); display: block; font: 11.5px/1.2 var(--mono); letter-spacing: .05em; margin-bottom: 4px; text-transform: uppercase; }
+  #live-list code { font-size: .92em; }
+  #live-note { color: var(--faint); font-size: 13px; margin: 14px 0 0; }
 
   /* 6. Four commands. */
   .run { font: clamp(15px, 1.7vw, 21px)/2 var(--mono); margin: 0; max-width: 100%; overflow-x: auto; text-align: start; }
@@ -206,6 +219,10 @@
     header nav a:not(.keep) { display: none; }
     #next { display: none; }
     #code { grid-template-columns: minmax(0, 1fr); text-align: center; }
+    #s5 { grid-template-columns: minmax(0, 1fr); text-align: center; }
+    #s5 h2, #s5 .say { margin-inline: auto; }
+    #s5 .answer { min-height: 0; text-align: start; }
+    #live-source { font-size: 10.5px; }
     #code h2, #code .say { margin-inline: auto; }
     #code pre { border: 0; font-size: 10.5px; padding: 0; text-align: start; }
     .keys { display: none; }
@@ -315,15 +332,46 @@ server helpdesk:
 <section class="slide" id="s5" aria-labelledby="t5">
   <div>
     <h2 id="t5" data-in>Rename a field. Every place is found.</h2>
-    <p class="say" data-in style="--i:1">One compiler sees the page, the server and the AI together.</p>
+    <p class="say" data-in style="--i:1">Try it. Change <code>priority</code> on line 8 to another name.</p>
+    <div class="answer" data-in style="--i:3">
+      <p id="live-sum">No errors</p>
+      <ol id="live-list" aria-label="What the checker found"></ol>
+      <p id="live-note" hidden></p>
+    </div>
   </div>
-<pre class="said" data-in style="--i:3" tabindex="0" aria-label="What the compiler says"><b>[E0202] error: no field named `title` on type `Card`</b>
-<span>     ╭─[src/main.cor:160:44]</span>
- 160 │ return ui.section(card.id.to_string(), card.title, controls)
-<span>     │                                        ─────┬────</span>
-<span>     │                                             ╰── field does not exist</span>
+  <div class="edit" data-in style="--i:2">
+      <label class="sr" for="live-source">A small Corvid program you can change</label>
+      <textarea id="live-source" spellcheck="false" autocapitalize="off" autocomplete="off" rows="25">database desk:
+    engine: sqlite
+    location: "desk.sqlite"
 
-<b>3 error(s) found.</b></pre>
+table Ticket in desk:
+    key id: Int
+    customer: String
+    priority: String
+
+agent describe(id: Int) -&gt; String:
+    return match Ticket.get(id):
+        Some(ticket) -&gt; ticket.customer + " is " + ticket.priority
+        None -&gt; "no such ticket"
+
+agent add_ticket(customer: String) -&gt; String:
+    row = Ticket(Ticket.all().count() + 1, customer, "Normal")
+    return match Ticket.insert(row):
+        Ok(saved) -&gt; "Ticket " + saved.id.to_string() + " is " + saved.priority
+        Err(_) -&gt; "Could not save the ticket"
+
+traces: none
+
+server helpdesk:
+    route GET "/first" -&gt; json String:
+        return describe(1)</textarea>
+      <div class="acts">
+        <button type="button" id="live-rename">Rename it for me</button>
+        <button type="button" id="live-back">Put it back</button>
+      </div>
+  </div>
+  <p class="sr" role="status" aria-live="polite" id="live-status"></p>
 </section>
 
 <section class="slide" id="s6" aria-labelledby="t6">
@@ -469,7 +517,7 @@ server helpdesk:
   next.addEventListener("click", () => go(at === slides.length - 1 ? 0 : at + 1));
   // The keys a presentation answers to. Left alone inside a control.
   addEventListener("keydown", event => {
-    if (event.altKey || event.ctrlKey || event.metaKey || event.target.closest("button, pre, video, [tabindex]")) return;
+    if (event.altKey || event.ctrlKey || event.metaKey || event.target.closest("button, pre, video, textarea, [tabindex]")) return;
     if (["ArrowDown", "ArrowRight", "PageDown"].includes(event.key)) { event.preventDefault(); go(at + 1); }
     if (["ArrowUp", "ArrowLeft", "PageUp"].includes(event.key)) { event.preventDefault(); go(at - 1); }
     if (event.key === "Home") { event.preventDefault(); go(0); }
@@ -499,6 +547,66 @@ server helpdesk:
   for (const block of document.querySelectorAll("pre[data-corvid]")) {
     block.innerHTML = block.innerHTML.replace(words, "$1<b>$2</b>");
   }
+
+  // The program on the "Rename a field" slide is checked as it is changed,
+  // by the same checker the playground uses. It is fetched when the slide
+  // is near. Where it cannot be fetched, the two buttons still answer, from
+  // what the checker said about these two programs when the page was made.
+  const liveSource = document.getElementById("live-source");
+  const written = liveSource.value;
+  const renamedText = written.replace("    priority: String", "    urgency: String");
+  const saved = {"original":[],"renamed":[{"line":12,"message":"no field named `priority` on type `Ticket`"},{"line":18,"message":"no field named `priority` on type `Ticket`"}]};
+  let checkLive = null, liveFailed = false;
+  function tell(problems) {
+    const sum = document.getElementById("live-sum"), list = document.getElementById("live-list"), note = document.getElementById("live-note");
+    list.replaceChildren();
+    note.hidden = true;
+    if (!problems) {
+      sum.textContent = "Not checked here";
+      note.textContent = "The checker did not load on this page, so only the two buttons answer.";
+      note.hidden = false;
+      return;
+    }
+    sum.textContent = problems.length === 0 ? "No errors" : problems.length === 1 ? "1 error" : problems.length + " errors";
+    for (const problem of problems.slice(0, 5)) {
+      const item = document.createElement("li"), where = document.createElement("b");
+      where.textContent = "Line " + problem.line;
+      item.append(where);
+      // A name in backticks is shown as code.
+      problem.message.split("`").forEach((part, i) => {
+        if (i % 2) { const code = document.createElement("code"); code.textContent = part; item.append(code); }
+        else item.append(part);
+      });
+      list.append(item);
+    }
+    document.getElementById("live-status").textContent = sum.textContent + (problems.length ? ": " + problems.map(one => "line " + one.line).join(", ") : "");
+  }
+  function checkNow() {
+    const text = liveSource.value.replace(/\r\n/g, "\n").trimEnd();
+    if (checkLive) {
+      tell((checkLive(text).diagnostics ?? []).filter(one => one.severity === "error").map(one => ({ line: one.span?.start_line ?? 1, message: one.message })));
+    } else if (text === written) tell(saved.original);
+    else if (text === renamedText) tell(saved.renamed);
+    else tell(liveFailed ? null : saved.original);
+  }
+  let waiting = 0;
+  liveSource.addEventListener("input", () => { clearTimeout(waiting); waiting = setTimeout(checkNow, 180); });
+  document.getElementById("live-rename").addEventListener("click", () => { liveSource.value = renamedText; checkNow(); });
+  document.getElementById("live-back").addEventListener("click", () => { liveSource.value = written; checkNow(); });
+  async function fetchChecker() {
+    try {
+      const glue = await import("/playground/wasm/corvid_browser.js");
+      await glue.default();
+      checkLive = glue.check;
+    } catch { liveFailed = true; }
+    checkNow();
+  }
+  if (can) {
+    new IntersectionObserver((entries, watch) => {
+      if (entries.some(one => one.isIntersecting)) { watch.disconnect(); fetchChecker(); }
+    }, { rootMargin: "100% 0px" }).observe(document.getElementById("s5"));
+  } else fetchChecker();
+  checkNow();
 
   // The install command for the computer chosen, and a button that copies
   // all four commands and says so to a screen reader as well.
