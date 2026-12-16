@@ -113,6 +113,10 @@
   .play .slide:not(.on) [data-in] { opacity: 0; transform: translateY(22px); }
   .play [data-in] { transition: opacity .9s var(--ease), transform .9s var(--ease); transition-delay: calc(var(--i, 0) * 160ms); }
 
+  /* The recording: as large as the slide allows, with rounded corners. */
+  #film { aspect-ratio: 16 / 9; background: var(--wash); border-radius: 18px; display: block; height: auto; max-height: 62svh; max-width: min(100%, 1040px); width: auto; }
+  #film-slide { gap: clamp(24px, 4vh, 40px); }
+
   /* 2. Two numbers. */
   .two { align-items: end; display: flex; flex-wrap: wrap; gap: clamp(28px, 8vw, 120px); justify-content: center; }
   .two div { display: grid; gap: 6px; }
@@ -196,6 +200,15 @@
     <a class="call main" href="https://demo.corvid-lang.org/">Try it in your browser</a>
     <a class="call" href="#s6">Install</a>
   </div>
+</section>
+
+<section class="slide" id="film-slide" aria-labelledby="tf">
+  <h2 id="tf" data-in>Watch it work.</h2>
+  <video id="film" data-in style="--i:1" controls muted loop playsinline preload="none" width="960" height="540" poster="/assets/board-demo-poster.jpg" aria-label="The starter task board: a goal typed in becomes cards, one sentence moves four of them, a person takes a card and drags it across, the code behind it is shown beside the same feature in TypeScript, and renaming a field is caught by the compiler">
+    <source src="/assets/board-demo.webm" type="video/webm">
+    <source src="/assets/board-demo.mp4" type="video/mp4">
+    <a href="/assets/board-demo.mp4">The recording of the board</a>
+  </video>
 </section>
 
 <section class="slide" id="s2" aria-labelledby="t2">
@@ -318,12 +331,20 @@
   next.addEventListener("click", () => go(at === slides.length - 1 ? 0 : at + 1));
   // The keys a presentation answers to. Left alone inside a control.
   addEventListener("keydown", event => {
-    if (event.altKey || event.ctrlKey || event.metaKey || event.target.closest("button, pre, [tabindex]")) return;
+    if (event.altKey || event.ctrlKey || event.metaKey || event.target.closest("button, pre, video, [tabindex]")) return;
     if (["ArrowDown", "ArrowRight", "PageDown"].includes(event.key)) { event.preventDefault(); go(at + 1); }
     if (["ArrowUp", "ArrowLeft", "PageUp"].includes(event.key)) { event.preventDefault(); go(at - 1); }
     if (event.key === "Home") { event.preventDefault(); go(0); }
     if (event.key === "End") { event.preventDefault(); go(slides.length - 1); }
   });
+
+  // The recording plays by itself once its slide is on screen.
+  const film = document.getElementById("film");
+  if (film && moves) {
+    new IntersectionObserver((entries, watch) => {
+      if (entries.some(one => one.isIntersecting)) { film.play().catch(() => {}); watch.disconnect(); }
+    }, { threshold: 0.6 }).observe(film);
+  }
 
   // The install command for the computer chosen, and a button that copies
   // all four commands and says so to a screen reader as well.
