@@ -20,7 +20,7 @@ export default defineConfig({
     starlight({
       title: 'Corvid Docs',
       description:
-        'Corvid is a programming language where dangerous AI actions either compile with a proof or do not compile at all.',
+        'Corvid is a programming language for building a whole application in one program: the interface, the backend, the database and the AI, checked by one compiler.',
       logo: {
         light: '../logos/corvid-mark.svg',
         dark: '../logos/corvid-mark.svg',
@@ -71,16 +71,15 @@ export default defineConfig({
             { slug: 'book/00-why-corvid' },
             { slug: 'book/01-install' },
             { slug: 'book/02-quickstart' },
-            { slug: 'book/03-tutorial-refund-agent' },
+            { slug: 'book/21-your-first-app' },
+            { slug: 'reference/what-works-today' },
           ],
         },
         {
           label: 'Cross-site',
           items: [
             { label: '← Marketing site', link: '/', attrs: { target: '_self' } },
-            { label: 'Playground', link: '/playground', attrs: { target: '_self' } },
-            { label: 'Benchmarks', link: '/benchmarks', attrs: { target: '_self' } },
-            { label: 'Blog', link: '/blog', attrs: { target: '_self' } },
+            { label: 'Playground', link: 'https://demo.corvid-lang.org/' },
           ],
           collapsed: true,
         },
@@ -91,9 +90,8 @@ export default defineConfig({
         { label: 'Migration', autogenerate: { directory: 'migration' } },
         { label: 'Operations', autogenerate: { directory: 'operations' }, collapsed: true },
         { label: 'Security', autogenerate: { directory: 'security' } },
-        { label: 'Internals', autogenerate: { directory: 'internals' }, collapsed: true },
         { label: 'Help', autogenerate: { directory: 'help' } },
-        { label: 'Meta', autogenerate: { directory: 'meta' }, collapsed: true },
+        { label: 'Release notes', autogenerate: { directory: 'releases' }, collapsed: true },
       ],
       components: {
         // Override SiteTitle so the wordmark links back to the marketing
