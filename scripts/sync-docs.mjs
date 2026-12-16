@@ -64,17 +64,28 @@ function run(cmd, args, opts = {}) {
   }
 }
 
+// The language's repository, as a repository of its own inside CACHE_DIR.
+//
+// The folder can exist without being one: the deploy restores a cached
+// `.corvid-source/target` before this runs, which makes the folder. A git
+// command run there then acts on the repository around it, this website's:
+// the deploy of 2026-12-16 fetched and reset the website's own checkout
+// and found no docs. So the test is the folder's own `.git`, and a folder
+// without one is made a repository in place, since git will not clone into
+// a folder that is not empty.
 function cloneOrFetch() {
-  if (!existsSync(CACHE_DIR)) {
-    console.log(`[sync-docs] cloning ${SOURCE_REPO} (shallow, ref=${SOURCE_REF})...`);
-    mkdirSync(CACHE_DIR, { recursive: true });
-    const url = injectTokenIfPresent(SOURCE_REPO);
-    run('git', ['clone', '--depth=1', '--branch', SOURCE_REF, url, CACHE_DIR]);
+  const url = injectTokenIfPresent(SOURCE_REPO);
+  mkdirSync(CACHE_DIR, { recursive: true });
+  if (!existsSync(join(CACHE_DIR, '.git'))) {
+    console.log(`[sync-docs] making ${CACHE_DIR} a clone of ${SOURCE_REPO} (shallow, ref=${SOURCE_REF})...`);
+    run('git', ['-C', CACHE_DIR, 'init', '--quiet']);
+    run('git', ['-C', CACHE_DIR, 'remote', 'add', 'origin', url]);
   } else {
-    console.log(`[sync-docs] refreshing existing clone at ${CACHE_DIR}...`);
-    run('git', ['-C', CACHE_DIR, 'fetch', '--depth=1', 'origin', SOURCE_REF]);
-    run('git', ['-C', CACHE_DIR, 'reset', '--hard', `origin/${SOURCE_REF}`]);
+    console.log(`[sync-docs] refreshing the clone at ${CACHE_DIR}...`);
+    run('git', ['-C', CACHE_DIR, 'remote', 'set-url', 'origin', url]);
   }
+  run('git', ['-C', CACHE_DIR, 'fetch', '--depth=1', 'origin', SOURCE_REF]);
+  run('git', ['-C', CACHE_DIR, 'reset', '--hard', 'FETCH_HEAD']);
 }
 
 function injectTokenIfPresent(url) {
