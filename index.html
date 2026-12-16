@@ -117,6 +117,17 @@
   #film { aspect-ratio: 16 / 9; background: var(--wash); border-radius: 18px; display: block; height: auto; max-height: 62svh; max-width: min(100%, 1040px); width: auto; }
   #film-slide { gap: clamp(24px, 4vh, 40px); }
 
+  /* The opening holds still while the recording is drawn across it from
+     the right. `--p` runs from 0 to 1 as the reader scrolls one screen. */
+  .stop { display: none; }
+  .cover .pin { height: 200svh; position: relative; }
+  .cover .stop { display: block; height: 1px; inset: 0 0 auto; position: absolute; scroll-snap-align: start; }
+  .cover .stop.second { top: 100svh; }
+  .cover .stage { height: 100svh; overflow: hidden; position: sticky; top: 0; }
+  .cover .stage .slide { inset: 0; min-height: 0; position: absolute; scroll-snap-align: none; }
+  .cover #s1 { opacity: calc(1 - var(--p, 0) * .55); transform: scale(calc(1 - var(--p, 0) * .04)); }
+  .cover #film-slide { background: var(--page); box-shadow: -30px 0 80px -30px rgb(0 0 0 / 45%); transform: translateX(calc((1 - var(--p, 0)) * 100%)); will-change: transform; }
+
   /* 2. Two numbers. */
   .two { align-items: end; display: flex; flex-wrap: wrap; gap: clamp(28px, 8vw, 120px); justify-content: center; }
   .two div { display: grid; gap: 6px; }
@@ -191,6 +202,9 @@
 <button type="button" id="next" aria-label="Next slide">&darr;</button>
 
 <main>
+<div class="pin" id="pin">
+<i class="stop" aria-hidden="true"></i><i class="stop second" aria-hidden="true"></i>
+<div class="stage">
 <section class="slide" id="s1" aria-labelledby="t1">
   <div>
     <h1 id="t1" data-in>Build the whole app in one language.</h1>
@@ -210,6 +224,9 @@
     <a href="/assets/board-demo.mp4">The recording of the board</a>
   </video>
 </section>
+
+</div>
+</div>
 
 <section class="slide" id="s2" aria-labelledby="t2">
   <h2 id="t2" data-in>The same feature, two ways.</h2>
@@ -302,9 +319,35 @@
     };
     requestAnimationFrame(step);
   }
-  function go(index) {
-    slides[Math.max(0, Math.min(slides.length - 1, index))].scrollIntoView({ behavior: moves ? "smooth" : "auto" });
+  // On a wide screen the recording covers the opening as the reader scrolls.
+  const pin = document.getElementById("pin");
+  const covers = moves && matchMedia("(min-width: 821px)").matches;
+  if (covers) document.documentElement.classList.add("cover");
+  // Where each slide is reached. The first two share one screen: the
+  // second is reached one screen's scroll further on.
+  function reach(index) {
+    if (covers && index < 2) return pin.offsetTop + index * innerHeight;
+    return slides[index].getBoundingClientRect().top + scrollY;
   }
+  function go(index) {
+    scrollTo({ top: reach(Math.max(0, Math.min(slides.length - 1, index))), behavior: moves ? "smooth" : "auto" });
+  }
+  function placed() {
+    if (covers) {
+      const part = Math.max(0, Math.min(1, (scrollY - pin.offsetTop) / innerHeight));
+      pin.style.setProperty("--p", part.toFixed(4));
+      if (part > 0.5) slides[1].classList.add("on");
+    }
+    let nearest = 0;
+    for (let i = 0; i < slides.length; i++) if (reach(i) <= scrollY + innerHeight / 2) nearest = i;
+    at = nearest;
+    const last = at === slides.length - 1;
+    next.textContent = last ? "\u2191" : "\u2193";
+    next.setAttribute("aria-label", last ? "Back to the first slide" : "Next slide");
+  }
+  addEventListener("scroll", placed, { passive: true });
+  addEventListener("resize", placed);
+  placed();
   if (moves) {
     document.documentElement.classList.add("play");
     const seen = new IntersectionObserver(entries => {
@@ -315,18 +358,6 @@
       }
     }, { threshold: 0.4 });
     slides.forEach(slide => seen.observe(slide));
-  }
-  if ("IntersectionObserver" in window) {
-    const current = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        at = slides.indexOf(entry.target);
-        const last = at === slides.length - 1;
-        next.textContent = last ? "↑" : "↓";
-        next.setAttribute("aria-label", last ? "Back to the first slide" : "Next slide");
-      }
-    }, { threshold: 0.55 });
-    slides.forEach(slide => current.observe(slide));
   }
   next.addEventListener("click", () => go(at === slides.length - 1 ? 0 : at + 1));
   // The keys a presentation answers to. Left alone inside a control.
