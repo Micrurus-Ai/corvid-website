@@ -158,13 +158,6 @@
   .three li { align-items: center; display: flex; gap: 12px; }
   .three li::before { border: 1.5px solid var(--ink); border-radius: 50%; content: ""; height: 11px; width: 11px; }
 
-  /* 4. A goal, and the cards it becomes. */
-  .goal { border-bottom: 1.5px solid var(--ink); font-size: clamp(20px, 2.4vw, 28px); letter-spacing: -.03em; margin: 0; padding-bottom: 8px; }
-  .cards { display: grid; gap: 14px; grid-template-columns: repeat(4, minmax(0, 1fr)); list-style: none; margin: 0; max-width: 920px; padding: 0; text-align: start; width: 100%; }
-  .cards li { border: 1px solid var(--line); border-radius: 14px; padding: 16px 16px 18px; }
-  .cards small { color: var(--faint); display: block; font-size: 13px; }
-  .cards strong { display: block; font-size: 16.5px; letter-spacing: -.02em; line-height: 1.25; margin: 22px 0 6px; }
-
   /* 5. What the compiler says. */
   .said { font: clamp(12.5px, 1.25vw, 15px)/1.75 var(--mono); margin: 0; max-width: 100%; overflow-x: auto; text-align: start; }
   .said b { font-weight: 700; }
@@ -215,7 +208,6 @@
   @media (max-width: 820px) {
     html { scroll-snap-type: none; }
     header nav a:not(.keep) { display: none; }
-    .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     #next { display: none; }
   }
   /* With motion off, nothing moves by itself and nothing snaps. */
@@ -290,20 +282,6 @@
     <li data-in style="--i:4">The page's form</li>
     <li data-in style="--i:5">The API</li>
     <li data-in style="--i:6">A model's answer</li>
-  </ul>
-</section>
-
-<section class="slide" id="s4" aria-labelledby="t4">
-  <div>
-    <h2 id="t4" data-in>AI that returns a type.</h2>
-    <p class="say" data-in style="--i:1">A goal goes in. Cards come out, not text to parse.</p>
-  </div>
-  <p class="goal" data-in style="--i:2">Launch the newsletter</p>
-  <ul class="cards" aria-label="The cards the goal becomes">
-    <li data-in style="--i:4"><small>Research · 3 points</small><strong>Research newsletter platforms</strong></li>
-    <li data-in style="--i:5"><small>Chore · 3 points</small><strong>Set up email service</strong></li>
-    <li data-in style="--i:6"><small>Feature · 5 points</small><strong>Build signup form</strong></li>
-    <li data-in style="--i:7"><small>Chore · 5 points</small><strong>Write and design first issue</strong></li>
   </ul>
 </section>
 
