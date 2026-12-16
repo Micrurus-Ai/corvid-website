@@ -6,9 +6,8 @@
 <title>Corvid. Build the whole app in one language.</title>
 <meta name="description" content="Corvid is a programming language for building a whole application in one program: the interface, the backend, the database and the AI, checked by one compiler.">
 <meta name="author" content="Micrurus AI">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://corvid-lang.org/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -51,28 +50,20 @@
 </script>
 
 <style>
-  /* Six slides. Each holds one sentence and one thing to look at, and
-     nothing else. Black on white, or white on black. */
+  /* Seven slides. Each holds one sentence and one thing to look at, and
+     nothing else. White on black, with headlines in the cover's serif. */
   :root {
-    --page: #ffffff;
-    --ink: #000000;
-    --soft: #5c5c5c;
-    --faint: #8a8a8a;
-    --line: rgb(0 0 0 / 14%);
-    --wash: #f5f5f5;
+    color-scheme: dark;
+    --page: #0a0a0a;
+    --ink: #ffffff;
+    --soft: #b6b6b6;
+    --faint: #7f7f7f;
+    --line: rgb(255 255 255 / 17%);
+    --wash: #171717;
+    --serif: "EB Garamond", Georgia, "Times New Roman", serif;
     --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --mono: "SF Mono", ui-monospace, "JetBrains Mono", "Cascadia Code", Menlo, Consolas, monospace;
     --ease: cubic-bezier(.2, .8, .2, 1);
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --page: #000000;
-      --ink: #ffffff;
-      --soft: #a8a8a8;
-      --faint: #7a7a7a;
-      --line: rgb(255 255 255 / 20%);
-      --wash: #161616;
-    }
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-snap-type: y proximity; }
@@ -105,9 +96,9 @@
 
   /* A slide: a sentence, and one thing to look at. */
   .slide { align-content: center; display: grid; gap: clamp(22px, 5.5vh, 64px); justify-items: center; min-height: 100svh; padding: clamp(76px, 13vh, 120px) max(24px, calc((100vw - 1080px) / 2)) clamp(56px, 10vh, 96px); scroll-snap-align: start; text-align: center; }
-  .slide h1, .slide h2 { font-weight: 700; letter-spacing: -.05em; line-height: 1.02; margin: 0; text-wrap: balance; }
-  .slide h1 { font-size: clamp(40px, min(7.2vw, 12.5vh), 104px); max-width: 15ch; }
-  .slide h2 { font-size: clamp(32px, min(5.4vw, 9.5vh), 72px); max-width: 16ch; }
+  .slide h1, .slide h2 { font-family: var(--serif); font-weight: 400; letter-spacing: -.022em; line-height: 1.02; margin: 0; text-wrap: balance; }
+  .slide h1 { font-size: clamp(46px, min(8.2vw, 15vh), 128px); max-width: 16ch; }
+  .slide h2 { font-size: clamp(38px, min(6.4vw, 11vh), 88px); max-width: 16ch; }
   .say { color: var(--soft); font-size: clamp(17px, min(1.9vw, 3.4vh), 23px); margin: clamp(12px, 2.4vh, 22px) auto 0; max-width: 30ch; text-wrap: balance; }
   .calls { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
   .call { border: 1px solid var(--line); border-radius: 999px; font-size: 17px; font-weight: 600; padding: 13px 26px; text-decoration: none; transition: opacity .15s, background .15s; }
@@ -134,7 +125,7 @@
   .cover .stage { height: 100svh; overflow: hidden; position: sticky; top: 0; }
   .cover .stage .slide { inset: 0; min-height: 0; position: absolute; scroll-snap-align: none; }
   .cover #s1 { opacity: calc(1 - var(--p, 0) * .55); transform: scale(calc(1 - var(--p, 0) * .04)); }
-  .cover #film-slide { background: var(--page); box-shadow: -30px 0 80px -30px rgb(0 0 0 / calc(min(var(--p, 0) * 4, 1) * 45%)); transform: translateX(calc((1 - var(--p, 0)) * 100%)); will-change: transform; }
+  .cover #film-slide { background: var(--page); box-shadow: -1px 0 0 var(--line); transform: translateX(calc((1 - var(--p, 0)) * 100%)); will-change: transform; }
 
   /* The slides after the recording: each stays at the top once it arrives,
      and the next rises over it. `--c` is how far a slide is covered. */
@@ -146,17 +137,24 @@
   /* 2. Two numbers. */
   .two { align-items: end; display: flex; flex-wrap: wrap; gap: clamp(28px, 8vw, 120px); justify-content: center; }
   .two div { display: grid; gap: 6px; }
-  .two b { font-size: clamp(64px, min(14vw, 24vh), 190px); font-variant-numeric: tabular-nums; font-weight: 700; letter-spacing: -.07em; line-height: .9; }
+  .two b { font-family: var(--serif); font-size: clamp(72px, min(16vw, 28vh), 220px); font-variant-numeric: lining-nums tabular-nums; font-weight: 400; letter-spacing: -.04em; line-height: .86; }
   .two .theirs b { color: var(--faint); }
   .two span { color: var(--soft); font-size: 17px; }
   .note { color: var(--faint); font-size: 14.5px; margin: 0; }
 
-  /* 3. One line of code, and the three places it reaches. */
-  .line { font: 500 clamp(15px, 2vw, 24px)/1.5 var(--mono); margin: 0; overflow-x: auto; max-width: 100%; white-space: nowrap; }
-  .line span { color: var(--faint); }
-  .three { display: flex; flex-wrap: wrap; font-size: clamp(18px, 2vw, 24px); font-weight: 600; gap: 14px clamp(28px, 6vw, 80px); justify-content: center; letter-spacing: -.025em; list-style: none; margin: 0; padding: 0; }
-  .three li { align-items: center; display: flex; gap: 12px; }
-  .three li::before { border: 1.5px solid var(--ink); border-radius: 50%; content: ""; height: 11px; width: 11px; }
+  /* A whole program, as it is written. The slide is two columns: what it
+     is, and the file. */
+  #code { gap: clamp(24px, 5vw, 72px); grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); text-align: start; }
+  #code h2 { max-width: 9ch; }
+  #code .say { margin-inline: 0; max-width: 26ch; }
+  #code pre { border-inline-start: 1px solid var(--line); font-size: clamp(9px, min(1.02vw, 1.72vh), 14.5px); line-height: 1.55; margin: 0; overflow-x: auto; padding-inline-start: clamp(16px, 2.4vw, 34px); }
+  #code pre b { font-weight: 700; }
+  #code pre i { color: var(--faint); font-style: normal; }
+
+  /* The mark, very faint, behind the opening. */
+  #s1 { isolation: isolate; }
+  .ghost { height: min(92vh, 78vw); inset: 50% auto auto 50%; opacity: .045; pointer-events: none; position: absolute; transform: translate(-50%, -50%); width: auto; z-index: -1; }
+  .keys { color: var(--faint); font: 12px/1 var(--mono); letter-spacing: .04em; margin: 0; }
 
   /* 5. What the compiler says. */
   .said { font: clamp(12.5px, 1.25vw, 15px)/1.75 var(--mono); margin: 0; max-width: 100%; overflow-x: auto; text-align: start; }
@@ -176,7 +174,7 @@
 
   /* The last slide is the cover: black whatever the theme, in the serif of
      the cover image. */
-  #end { background: #0a0a0a; color: #ffffff; gap: 0; }
+  #end { background: #0a0a0a; color: #ffffff; gap: 0; position: relative; }
   #end .big-mark { border: 1px solid #2c2c2c; border-radius: 50%; height: clamp(110px, 22vh, 196px); width: auto; }
   #end .word { font: 700 clamp(56px, min(9vw, 13vh), 96px)/1 "EB Garamond", Georgia, "Times New Roman", serif; letter-spacing: .01em; margin: clamp(14px, 3vh, 26px) 0 0; }
   #end .rule { background: #3a3a3a; height: 1px; margin: clamp(16px, 3.4vh, 28px) 0 clamp(14px, 3vh, 24px); width: 150px; }
@@ -187,18 +185,13 @@
   #end footer a { color: #bdbdbd; text-decoration: none; }
   #end footer a:hover { color: #ffffff; }
   #end :focus-visible { outline-color: #ffffff; }
-  /* What sits over the page takes the opposite of whatever is under it,
-     so it reads over a white slide, over the black cover, and between. */
-  header, #next, #motion { --ink: #ffffff; --page: #000000; color: #ffffff; mix-blend-mode: difference; }
-  header nav a { color: #ffffff; opacity: .62; }
-  header nav a:hover { color: #ffffff; opacity: 1; }
-  #next, #motion { color: #ffffff; opacity: .5; }
-  #next:hover, #motion:hover { color: #ffffff; opacity: 1; }
+  header nav a { opacity: .7; }
+  header nav a:hover { opacity: 1; }
   /* On the cover the arrow moves aside, clear of the links. */
   .at-end #next { inset-inline: auto max(24px, calc((100vw - 1080px) / 2)); margin: 0; }
   /* It is drawn across the slide before it from the right. `--f` runs from
      0 to 1 over the last screen of scrolling. */
-  .cover main > #end { box-shadow: -30px 0 80px -30px rgb(0 0 0 / calc(min(var(--f, 0) * 4, 1) * 60%)); height: auto; inset: 0; position: fixed; transform: translateX(calc((1 - var(--f, 0)) * 100%)); will-change: transform; z-index: 2; }
+  .cover main > #end { box-shadow: -1px 0 0 var(--line); height: auto; inset: 0; position: fixed; transform: translateX(calc((1 - var(--f, 0)) * 100%)); will-change: transform; z-index: 2; }
   .cover main::after { content: ""; display: block; height: 100svh; }
 
   /* One quiet way on to the next slide. */
@@ -209,11 +202,15 @@
     html { scroll-snap-type: none; }
     header nav a:not(.keep) { display: none; }
     #next { display: none; }
+    #code { grid-template-columns: minmax(0, 1fr); text-align: center; }
+    #code h2, #code .say { margin-inline: auto; }
+    #code pre { border: 0; font-size: 10.5px; padding: 0; text-align: start; }
+    .keys { display: none; }
   }
   /* With motion off, nothing moves by itself and nothing snaps. */
   html:not(.play) { scroll-behavior: auto; scroll-snap-type: none; }
   html:not(.play) *, html:not(.play) *::before, html:not(.play) *::after { transition: none !important; }
-  #motion { background: none; border: 0; bottom: 24px; color: var(--faint); cursor: pointer; font-size: 13.5px; inset-inline-start: max(24px, calc((100vw - 1080px) / 2)); padding: 6px 0; position: fixed; z-index: 9; }
+  #motion { background: none; border: 0; bottom: 24px; color: var(--faint); cursor: pointer; font: 11px/1 var(--mono); inset-inline-start: max(24px, calc((100vw - 1080px) / 2)); letter-spacing: .06em; opacity: .7; padding: 8px 0; position: fixed; text-transform: uppercase; z-index: 9; }
   #motion:hover { color: var(--ink); }
 </style>
 </head>
@@ -235,12 +232,13 @@
 </header>
 
 <button type="button" id="next" aria-label="Next slide">&darr;</button>
-<button type="button" id="motion" aria-pressed="false">Motion: off</button>
+<button type="button" id="motion" aria-pressed="false">Motion off</button>
 
 <main>
 <div class="pin" id="pin">
 <div class="stage">
 <section class="slide" id="s1" aria-labelledby="t1">
+  <svg class="ghost" aria-hidden="true" viewBox="0 0 279 279" xmlns="http://www.w3.org/2000/svg"><circle cx="139.15" cy="139.15" r="139.15" fill="#ffffff"/><path d="M232.852 36.5582C258.333 59.8989 276.436 94.0154 278.215 128.895C279.429 167.249 268.406 203.909 242.12 232.438C239.823 234.867 237.491 237.245 235.097 239.578C234.562 240.158 234.027 240.738 233.475 241.336C219.148 256.528 198.837 266.542 179.097 272.578C177.84 272.966 177.84 272.966 176.558 273.361C147.162 282.003 115.533 279.091 87.0966 268.578C86.7424 257.126 87.3494 246.757 90.0966 235.578C90.6714 233.188 91.2456 230.797 91.8192 228.406C92.7607 224.487 93.7084 220.569 94.671 216.655C94.9687 215.443 95.2664 214.23 95.5731 212.981C95.8421 211.893 96.111 210.804 96.3881 209.683C99.8862 194.352 99.4903 179.252 91.3349 165.539C85.9097 156.948 77.9796 151.842 68.0966 149.578C65.0882 149.111 62.1356 148.819 59.0966 148.578C59.4266 147.588 59.7566 146.598 60.0966 145.578C61.0402 145.431 61.0402 145.431 62.0028 145.281C62.8588 145.132 63.7147 144.982 64.5966 144.828C65.8495 144.619 65.8495 144.619 67.1278 144.406C74.2304 142.425 79.6476 138.684 85.0966 133.828C85.7054 133.298 86.3143 132.768 86.9416 132.222C90.1998 129.359 93.2965 126.413 96.2841 123.266C103.296 116.058 111.94 110.771 122.147 110.277C123.568 110.258 124.989 110.254 126.409 110.266C127.157 110.271 127.904 110.277 128.675 110.283C142.024 110.575 151.475 116.203 160.647 125.711C167.728 134 173.665 143.246 179.472 152.453C183.172 158.287 187.133 163.886 191.222 169.453C191.796 170.238 192.37 171.023 192.961 171.832C199.003 180.835 199.003 180.835 207.097 187.578C206.71 186.658 206.323 185.737 205.925 184.789C196.101 161.068 189.674 133.761 199.538 108.953C206.105 94.8146 215.893 84.8157 230.522 79.2579C234.721 78.1492 238.793 78.2486 243.097 78.5782C243.097 77.9182 243.097 77.2582 243.097 76.5782C242.127 76.6607 241.158 76.7432 240.159 76.8282C230.261 76.7884 220.516 69.1532 213.842 62.5033C210.765 59.3697 207.717 56.2088 204.686 53.0306C191.878 39.6527 177.37 29.8366 158.284 29.2657C142.122 29.6144 130.437 36.5621 119.097 47.5782C118.455 48.1467 117.813 48.7152 117.151 49.3009C109.554 56.2783 103.979 65.175 98.0966 73.5782C96.9208 75.2514 95.745 76.9246 94.5692 78.5978C90.5314 84.3536 86.5032 90.1161 82.4901 95.8893C69.008 115.276 54.2582 133.36 38.0966 150.578C37.1781 151.56 37.1781 151.56 36.2411 152.563C32.1532 156.796 27.6735 160.473 23.0888 164.156C20.9662 165.874 18.8709 167.606 16.7919 169.375C16.2481 169.836 15.7044 170.297 15.1442 170.772C13.604 172.081 12.067 173.394 10.5302 174.707C8.09658 176.578 8.09658 176.578 6.09658 176.578C5.44777 174.037 4.80245 171.496 4.15908 168.953C3.97668 168.24 3.79428 167.528 3.60635 166.793C3.4291 166.091 3.25185 165.388 3.06924 164.664C2.82572 163.706 2.82572 163.706 2.57729 162.728C-4.70783 130.147 4.07242 94.3256 21.1005 66.2774C23.0241 63.3148 25.0204 60.4356 27.0966 57.5782C27.6754 56.7751 28.2542 55.972 28.8505 55.1446C51.4609 25.4043 84.3176 6.93647 121.097 1.57822C122.261 1.38293 122.261 1.38293 123.448 1.18369C162.59 -4.48356 203.775 10.6703 232.852 36.5582Z" fill="#0a0a0a"/><circle cx="125.5" cy="135.5" r="12.5" fill="#ffffff"/><circle cx="157.5" cy="61.5" r="12.5" fill="#0a0a0a"/><circle cx="157.5" cy="61.5" r="2.5" fill="#ffffff"/><circle cx="125.5" cy="135.5" r="2.5" fill="#0a0a0a"/></svg>
   <div>
     <h1 id="t1" data-in>Build the whole app in one language.</h1>
     <p class="say" data-in style="--i:1">Interface, backend, database and AI.</p>
@@ -249,6 +247,7 @@
     <a class="call main" href="https://demo.corvid-lang.org/">Try it in your browser</a>
     <a class="call" href="#s6">Install</a>
   </div>
+  <p class="keys" data-in style="--i:3">Scroll, or use the arrow keys</p>
 </section>
 
 <section class="slide" id="film-slide" aria-labelledby="tf">
@@ -272,17 +271,39 @@
   <p class="note" data-in style="--i:5">Blank lines and comments left out. <a href="https://github.com/Micrurus-Ai/Corvid-lang/tree/main/benches/comparisons/board_composer">Both are in the repository</a>, with the script that counts them.</p>
 </section>
 
-<section class="slide" id="s3" aria-labelledby="t3">
+<section class="slide" id="code" aria-labelledby="tc">
   <div>
-    <h2 id="t3" data-in>Write a rule once.</h2>
-    <p class="say" data-in style="--i:1">It is checked everywhere the value can come from.</p>
+    <h2 id="tc" data-in>This is a whole service.</h2>
+    <p class="say" data-in style="--i:1">A table, validation, an AI call and a typed API. No framework, no ORM, no client to write by hand.</p>
   </div>
-  <p class="line" data-in style="--i:2" tabindex="0"><span>title: String</span> where len_between(1, 80) and not_blank</p>
-  <ul class="three" aria-label="Where the rule is checked">
-    <li data-in style="--i:4">The page's form</li>
-    <li data-in style="--i:5">The API</li>
-    <li data-in style="--i:6">A model's answer</li>
-  </ul>
+<pre data-corvid data-in style="--i:2" tabindex="0" aria-label="A whole service, 28 lines">database desk:
+    engine: sqlite
+    location: "desk.sqlite"
+
+table Ticket in desk:
+    key id: Int
+    customer: String
+    message: String
+    priority: String
+
+type NewTicket:
+    customer: String where len_between(1, 80)
+    message: String where len_between(1, 2000)
+
+prompt triage(message: String) -&gt; String:
+    "Label this support message Low, Normal or Urgent: {message}"
+
+agent open_ticket(input: NewTicket) -&gt; String:
+    row = Ticket(Ticket.all().count() + 1, input.customer, input.message, triage(input.message))
+    return match Ticket.insert(row):
+        Ok(saved) -&gt; "Ticket " + saved.id.to_string() + " is " + saved.priority
+        Err(_) -&gt; "Could not save the ticket"
+
+traces: none
+
+server helpdesk:
+    route POST "/tickets" body NewTicket -&gt; json String:
+        return open_ticket(body)</pre>
 </section>
 
 <section class="slide" id="s5" aria-labelledby="t5">
@@ -315,6 +336,8 @@
   <p class="sr" role="status" aria-live="polite" id="copied"></p>
   <div class="ways" data-in style="--i:3">
     <span>No API key needed</span>
+    <span>Version 0.2</span>
+    <a href="https://github.com/Micrurus-Ai/Corvid-lang/blob/main/docs/reference/what-works-today.md">See what works today</a>
   </div>
 </section>
 
@@ -413,7 +436,7 @@
     covers = moves && matchMedia("(min-width: 821px)").matches;
     document.documentElement.classList.toggle("play", moves);
     document.documentElement.classList.toggle("cover", covers);
-    motion.textContent = moves ? "Motion: on" : "Motion: off";
+    motion.textContent = moves ? "Motion on" : "Motion off";
     motion.setAttribute("aria-pressed", String(moves));
     placed();
   }
@@ -453,6 +476,13 @@
     new IntersectionObserver((entries, watch) => {
       if (entries.some(one => one.isIntersecting)) { film.play().catch(() => {}); watch.disconnect(); }
     }, { threshold: 0.6 }).observe(film);
+  }
+
+  // In the slide of code, the words that begin a declaration are set bold.
+  // Nothing depends on it.
+  const words = /^(\s*)(table|action|prompt|calc|agent|type|database|server|route|traces)\b/gm;
+  for (const block of document.querySelectorAll("pre[data-corvid]")) {
+    block.innerHTML = block.innerHTML.replace(words, "$1<b>$2</b>");
   }
 
   // The install command for the computer chosen, and a button that copies
