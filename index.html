@@ -96,11 +96,11 @@
   header nav a:hover { color: var(--ink); }
 
   /* A slide: a sentence, and one thing to look at. */
-  .slide { align-content: center; display: grid; gap: clamp(40px, 7vh, 72px); justify-items: center; min-height: 100svh; padding: 110px max(24px, calc((100vw - 1080px) / 2)) 90px; scroll-snap-align: start; text-align: center; }
+  .slide { align-content: center; display: grid; gap: clamp(22px, 5.5vh, 64px); justify-items: center; min-height: 100svh; padding: clamp(76px, 13vh, 120px) max(24px, calc((100vw - 1080px) / 2)) clamp(56px, 10vh, 96px); scroll-snap-align: start; text-align: center; }
   .slide h1, .slide h2 { font-weight: 700; letter-spacing: -.05em; line-height: 1.02; margin: 0; text-wrap: balance; }
-  .slide h1 { font-size: clamp(46px, 8.4vw, 108px); max-width: 12ch; }
-  .slide h2 { font-size: clamp(36px, 5.6vw, 72px); max-width: 16ch; }
-  .say { color: var(--soft); font-size: clamp(18px, 1.9vw, 23px); margin: 20px auto 0; max-width: 30ch; text-wrap: balance; }
+  .slide h1 { font-size: clamp(40px, min(7.2vw, 12.5vh), 104px); max-width: 15ch; }
+  .slide h2 { font-size: clamp(32px, min(5.4vw, 9.5vh), 72px); max-width: 16ch; }
+  .say { color: var(--soft); font-size: clamp(17px, min(1.9vw, 3.4vh), 23px); margin: clamp(12px, 2.4vh, 22px) auto 0; max-width: 30ch; text-wrap: balance; }
   .calls { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
   .call { border: 1px solid var(--line); border-radius: 999px; font-size: 17px; font-weight: 600; padding: 13px 26px; text-decoration: none; transition: opacity .15s, background .15s; }
   .call:hover { background: var(--wash); }
@@ -120,7 +120,7 @@
   /* 2. Two numbers. */
   .two { align-items: end; display: flex; flex-wrap: wrap; gap: clamp(28px, 8vw, 120px); justify-content: center; }
   .two div { display: grid; gap: 6px; }
-  .two b { font-size: clamp(72px, 14vw, 190px); font-variant-numeric: tabular-nums; font-weight: 700; letter-spacing: -.07em; line-height: .9; }
+  .two b { font-size: clamp(64px, min(14vw, 24vh), 190px); font-variant-numeric: tabular-nums; font-weight: 700; letter-spacing: -.07em; line-height: .9; }
   .two .theirs b { color: var(--faint); }
   .two span { color: var(--soft); font-size: 17px; }
   .note { color: var(--faint); font-size: 14.5px; margin: 0; }
