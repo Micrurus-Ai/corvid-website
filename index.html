@@ -10,6 +10,9 @@
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
 <link rel="canonical" href="https://corvid-lang.org/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;700&display=swap">
 
 <link rel="icon" type="image/svg+xml" href="/logos/corvid-mark.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="/social/favicon-192.png">
@@ -21,7 +24,12 @@
 <meta property="og:description" content="Interface, backend, database and AI in one program, checked by one compiler.">
 <meta property="og:site_name" content="Corvid">
 <meta property="og:locale" content="en_US">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://corvid-lang.org/social/og-cover.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Corvid. Build the whole app in one language. Interface, Backend, Database, AI.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://corvid-lang.org/social/og-cover.png">
 <meta name="twitter:title" content="Corvid. Build the whole app in one language.">
 <meta name="twitter:description" content="Interface, backend, database and AI in one program, checked by one compiler.">
 
@@ -126,7 +134,7 @@
   .cover .stage { height: 100svh; overflow: hidden; position: sticky; top: 0; }
   .cover .stage .slide { inset: 0; min-height: 0; position: absolute; scroll-snap-align: none; }
   .cover #s1 { opacity: calc(1 - var(--p, 0) * .55); transform: scale(calc(1 - var(--p, 0) * .04)); }
-  .cover #film-slide { background: var(--page); box-shadow: -30px 0 80px -30px rgb(0 0 0 / 45%); transform: translateX(calc((1 - var(--p, 0)) * 100%)); will-change: transform; }
+  .cover #film-slide { background: var(--page); box-shadow: -30px 0 80px -30px rgb(0 0 0 / calc(min(var(--p, 0) * 4, 1) * 45%)); transform: translateX(calc((1 - var(--p, 0)) * 100%)); will-change: transform; }
 
   /* The slides after the recording: each stays at the top once it arrives,
      and the next rises over it. `--c` is how far a slide is covered. */
@@ -172,6 +180,33 @@
   .ways { color: var(--faint); display: flex; flex-wrap: wrap; font-size: 15px; gap: 10px 30px; justify-content: center; }
   .ways a { color: var(--soft); text-decoration: none; }
   .ways a:hover { color: var(--ink); }
+
+  /* The last slide is the cover: black whatever the theme, in the serif of
+     the cover image. */
+  #end { background: #0a0a0a; color: #ffffff; gap: 0; }
+  #end .big-mark { border: 1px solid #2c2c2c; border-radius: 50%; height: clamp(110px, 22vh, 196px); width: auto; }
+  #end .word { font: 700 clamp(56px, min(9vw, 13vh), 96px)/1 "EB Garamond", Georgia, "Times New Roman", serif; letter-spacing: .01em; margin: clamp(14px, 3vh, 26px) 0 0; }
+  #end .rule { background: #3a3a3a; height: 1px; margin: clamp(16px, 3.4vh, 28px) 0 clamp(14px, 3vh, 24px); width: 150px; }
+  #end .line2 { color: #ededed; font: 400 clamp(24px, min(3.6vw, 6vh), 42px)/1.15 "EB Garamond", Georgia, "Times New Roman", serif; margin: 0; }
+  #end .tiers { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; list-style: none; margin: clamp(16px, 3.4vh, 28px) 0 0; padding: 0; }
+  #end .tiers li { border: 1px solid #3a3a3a; border-radius: 999px; color: #d6d6d6; font-size: clamp(14px, 1.5vw, 18px); letter-spacing: .02em; padding: 7px 18px; }
+  #end footer { bottom: clamp(18px, 4vh, 34px); color: #8a8a8a; display: flex; flex-wrap: wrap; font-size: 14px; gap: 8px 26px; inset-inline: 24px; justify-content: center; position: absolute; }
+  #end footer a { color: #bdbdbd; text-decoration: none; }
+  #end footer a:hover { color: #ffffff; }
+  #end :focus-visible { outline-color: #ffffff; }
+  /* What sits over the page takes the opposite of whatever is under it,
+     so it reads over a white slide, over the black cover, and between. */
+  header, #next, #motion { --ink: #ffffff; --page: #000000; color: #ffffff; mix-blend-mode: difference; }
+  header nav a { color: #ffffff; opacity: .62; }
+  header nav a:hover { color: #ffffff; opacity: 1; }
+  #next, #motion { color: #ffffff; opacity: .5; }
+  #next:hover, #motion:hover { color: #ffffff; opacity: 1; }
+  /* On the cover the arrow moves aside, clear of the links. */
+  .at-end #next { inset-inline: auto max(24px, calc((100vw - 1080px) / 2)); margin: 0; }
+  /* It is drawn across the slide before it from the right. `--f` runs from
+     0 to 1 over the last screen of scrolling. */
+  .cover main > #end { box-shadow: -30px 0 80px -30px rgb(0 0 0 / calc(min(var(--f, 0) * 4, 1) * 60%)); height: auto; inset: 0; position: fixed; transform: translateX(calc((1 - var(--f, 0)) * 100%)); will-change: transform; z-index: 2; }
+  .cover main::after { content: ""; display: block; height: 100svh; }
 
   /* One quiet way on to the next slide. */
   #next { background: none; border: 0; bottom: 22px; color: var(--faint); cursor: pointer; font-size: 22px; inset-inline: 0; line-height: 1; margin: auto; padding: 10px; position: fixed; width: 52px; z-index: 9; }
@@ -302,10 +337,25 @@
   <p class="sr" role="status" aria-live="polite" id="copied"></p>
   <div class="ways" data-in style="--i:3">
     <span>No API key needed</span>
+  </div>
+</section>
+
+<section class="slide" id="end" aria-label="Corvid. Build the whole app in one language.">
+  <svg class="big-mark" aria-hidden="true" viewBox="0 0 279 279" xmlns="http://www.w3.org/2000/svg"><circle cx="139.15" cy="139.15" r="139.15" fill="#ffffff"/><path d="M232.852 36.5582C258.333 59.8989 276.436 94.0154 278.215 128.895C279.429 167.249 268.406 203.909 242.12 232.438C239.823 234.867 237.491 237.245 235.097 239.578C234.562 240.158 234.027 240.738 233.475 241.336C219.148 256.528 198.837 266.542 179.097 272.578C177.84 272.966 177.84 272.966 176.558 273.361C147.162 282.003 115.533 279.091 87.0966 268.578C86.7424 257.126 87.3494 246.757 90.0966 235.578C90.6714 233.188 91.2456 230.797 91.8192 228.406C92.7607 224.487 93.7084 220.569 94.671 216.655C94.9687 215.443 95.2664 214.23 95.5731 212.981C95.8421 211.893 96.111 210.804 96.3881 209.683C99.8862 194.352 99.4903 179.252 91.3349 165.539C85.9097 156.948 77.9796 151.842 68.0966 149.578C65.0882 149.111 62.1356 148.819 59.0966 148.578C59.4266 147.588 59.7566 146.598 60.0966 145.578C61.0402 145.431 61.0402 145.431 62.0028 145.281C62.8588 145.132 63.7147 144.982 64.5966 144.828C65.8495 144.619 65.8495 144.619 67.1278 144.406C74.2304 142.425 79.6476 138.684 85.0966 133.828C85.7054 133.298 86.3143 132.768 86.9416 132.222C90.1998 129.359 93.2965 126.413 96.2841 123.266C103.296 116.058 111.94 110.771 122.147 110.277C123.568 110.258 124.989 110.254 126.409 110.266C127.157 110.271 127.904 110.277 128.675 110.283C142.024 110.575 151.475 116.203 160.647 125.711C167.728 134 173.665 143.246 179.472 152.453C183.172 158.287 187.133 163.886 191.222 169.453C191.796 170.238 192.37 171.023 192.961 171.832C199.003 180.835 199.003 180.835 207.097 187.578C206.71 186.658 206.323 185.737 205.925 184.789C196.101 161.068 189.674 133.761 199.538 108.953C206.105 94.8146 215.893 84.8157 230.522 79.2579C234.721 78.1492 238.793 78.2486 243.097 78.5782C243.097 77.9182 243.097 77.2582 243.097 76.5782C242.127 76.6607 241.158 76.7432 240.159 76.8282C230.261 76.7884 220.516 69.1532 213.842 62.5033C210.765 59.3697 207.717 56.2088 204.686 53.0306C191.878 39.6527 177.37 29.8366 158.284 29.2657C142.122 29.6144 130.437 36.5621 119.097 47.5782C118.455 48.1467 117.813 48.7152 117.151 49.3009C109.554 56.2783 103.979 65.175 98.0966 73.5782C96.9208 75.2514 95.745 76.9246 94.5692 78.5978C90.5314 84.3536 86.5032 90.1161 82.4901 95.8893C69.008 115.276 54.2582 133.36 38.0966 150.578C37.1781 151.56 37.1781 151.56 36.2411 152.563C32.1532 156.796 27.6735 160.473 23.0888 164.156C20.9662 165.874 18.8709 167.606 16.7919 169.375C16.2481 169.836 15.7044 170.297 15.1442 170.772C13.604 172.081 12.067 173.394 10.5302 174.707C8.09658 176.578 8.09658 176.578 6.09658 176.578C5.44777 174.037 4.80245 171.496 4.15908 168.953C3.97668 168.24 3.79428 167.528 3.60635 166.793C3.4291 166.091 3.25185 165.388 3.06924 164.664C2.82572 163.706 2.82572 163.706 2.57729 162.728C-4.70783 130.147 4.07242 94.3256 21.1005 66.2774C23.0241 63.3148 25.0204 60.4356 27.0966 57.5782C27.6754 56.7751 28.2542 55.972 28.8505 55.1446C51.4609 25.4043 84.3176 6.93647 121.097 1.57822C122.261 1.38293 122.261 1.38293 123.448 1.18369C162.59 -4.48356 203.775 10.6703 232.852 36.5582Z" fill="#0a0a0a"/><circle cx="125.5" cy="135.5" r="12.5" fill="#ffffff"/><circle cx="157.5" cy="61.5" r="12.5" fill="#0a0a0a"/><circle cx="157.5" cy="61.5" r="2.5" fill="#ffffff"/><circle cx="125.5" cy="135.5" r="2.5" fill="#0a0a0a"/></svg>
+  <p class="word">Corvid</p>
+  <div class="rule" aria-hidden="true"></div>
+  <p class="line2">Build the whole app in one language.</p>
+  <ul class="tiers" aria-label="The four parts of an application">
+    <li>Interface</li><li>Backend</li><li>Database</li><li>AI</li>
+  </ul>
+  <footer>
+    <span>Corvid, by Micrurus AI</span>
+    <a href="https://demo.corvid-lang.org/">Playground</a>
+    <a href="/docs">Docs</a>
+    <a href="https://github.com/Micrurus-Ai/Corvid-lang">GitHub</a>
     <a href="https://github.com/Micrurus-Ai/Corvid-lang/blob/main/docs/reference/what-works-today.md">What works today</a>
     <a href="https://github.com/Micrurus-Ai/Corvid-lang/blob/main/ROADMAP.md">Roadmap</a>
-    <a href="https://github.com/Micrurus-Ai/Corvid-lang">GitHub</a>
-  </div>
+  </footer>
 </section>
 </main>
 
@@ -365,11 +415,16 @@
         const covered = Math.max(0, Math.min(1, (scrollY - reach(i)) / innerHeight));
         slides[i].style.setProperty("--c", covered.toFixed(4));
       }
+      const end = slides[slides.length - 1];
+      const across = Math.max(0, Math.min(1, (scrollY - reach(slides.length - 2)) / innerHeight));
+      end.style.setProperty("--f", across.toFixed(4));
+      if (across > 0.5) end.classList.add("on");
     }
     let nearest = 0;
     for (let i = 0; i < slides.length; i++) if (reach(i) <= scrollY + innerHeight / 2) nearest = i;
     at = nearest;
     const last = at === slides.length - 1;
+    document.documentElement.classList.toggle("at-end", last);
     next.textContent = last ? "\u2191" : "\u2193";
     next.setAttribute("aria-label", last ? "Back to the first slide" : "Next slide");
   }
