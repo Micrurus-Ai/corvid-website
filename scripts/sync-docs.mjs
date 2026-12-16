@@ -236,11 +236,12 @@ function ensureFrontmatter(content, srcPath) {
   return `---\ntitle: ${escapeYamlString(titleFromH1)}\n---\n\n${stripped}`;
 }
 
+// Every title is written as a quoted YAML string. A bare title that begins
+// with a backtick, a bracket, an asterisk or another YAML indicator is not
+// a string to YAML, and one such page stopped the whole build. A JSON
+// string is a valid double-quoted YAML string.
 function escapeYamlString(s) {
-  if (/[:#"'\n]/.test(s)) {
-    return `"${s.replace(/"/g, '\\"')}"`;
-  }
-  return s;
+  return JSON.stringify(s);
 }
 
 function main() {
