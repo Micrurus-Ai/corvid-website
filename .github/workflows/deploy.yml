@@ -3,8 +3,9 @@ name: Deploy site to Firebase Hosting
 on:
   push:
     branches: [main]
-  # Triggered by workflows in Micrurus-Ai/Corvid-lang on content changes.
-  # - corvid-lang-docs-changed: docs/** edits rebuild the docs site.
+  # Triggered by workflows in Micrurus-Ai/Corvid-lang.
+  # - corvid-lang-docs-changed: a stable Corvid release was published;
+  #   client_payload.ref is its tag, and the site is built from it.
   # - corvid-lang-benches-changed: benches/** edits rebuild the
   #   benchmarks page (new RESULTS.md numbers, new dated sessions).
   # - corvid-lang-wasm-changed: crates/corvid-browser/** or
@@ -95,6 +96,33 @@ jobs:
       - name: Install playground-site dependencies
         working-directory: playground-site
         run: npm ci
+
+      # The site shows a released Corvid, never main: the docs, the
+      # benchmarks and the checker are all built from one release tag. A
+      # release's dispatch names its tag; every other run (a push here, a
+      # manual run, the other dispatches) uses the latest stable release.
+      # The ref reaches the scripts as CORVID_LANG_REF.
+      - name: Choose the Corvid release to build from
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          ACTION: ${{ github.event.action }}
+          DISPATCHED_REF: ${{ github.event.client_payload.ref }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" = "repository_dispatch" ] && [ "$ACTION" = "corvid-lang-docs-changed" ]; then
+            ref="$DISPATCHED_REF"
+            source="the release that was published"
+          else
+            ref="$(gh api repos/Micrurus-Ai/Corvid-lang/releases/latest --jq .tag_name)"
+            source="the latest stable release"
+          fi
+          if ! [[ "$ref" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "Expected a stable Corvid release tag such as v0.2.6 from $source, got '$ref'. Nothing was deployed." >&2
+            exit 1
+          fi
+          echo "Building from $ref, $source."
+          echo "CORVID_LANG_REF=$ref" >> "$GITHUB_ENV"
 
       - name: Sync docs from Micrurus-Ai/Corvid-lang
         env:

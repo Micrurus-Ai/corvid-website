@@ -49,7 +49,9 @@ The `scripts/sync-docs.mjs` step:
 Two triggers fire `deploy.yml`:
 
 1. **Push to `main` on this repo** — landing or build-pipeline changes redeploy.
-2. **`repository_dispatch` of type `corvid-lang-docs-changed`** — fired from the upstream repo when `docs/` changes (see "Upstream dispatch hook" below).
+2. **`repository_dispatch` of type `corvid-lang-docs-changed`**: sent by Corvid-lang's release workflow once a stable release is published, with the tag as `client_payload.ref` (see "Upstream dispatch hook" below).
+
+Every deploy builds from a Corvid release tag, never from `main`. The dispatch's own tag is used for that dispatch, and the latest stable release for every other trigger, so a change to this website never publishes unreleased docs. The ref reaches the sync scripts as `CORVID_LANG_REF`.
 
 `workflow_dispatch` is also enabled for manual reruns.
 
@@ -86,32 +88,15 @@ Until DNS is cut over, the canonical URL in `astro.config.mjs` (`site: 'https://
 
 ## Upstream dispatch hook (Micrurus-Ai/Corvid-lang)
 
-Add this workflow at `.github/workflows/notify-website.yml` in the language repo so docs edits redeploy the site:
+Corvid-lang's `release.yml` has a `site-docs` job. It runs after a stable release is published, and only then: never for a nightly, a beta or a push to `main`. It sends:
 
-```yaml
-name: Notify website on docs change
-
-on:
-  push:
-    branches: [main]
-    paths: ['docs/**']
-
-jobs:
-  dispatch:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Trigger website deploy
-        run: |
-          curl -X POST \
-            -H "Accept: application/vnd.github+json" \
-            -H "Authorization: Bearer ${{ secrets.WEBSITE_DISPATCH_TOKEN }}" \
-            https://api.github.com/repos/Micrurus-Ai/corvid-website/dispatches \
-            -d '{"event_type":"corvid-lang-docs-changed","client_payload":{"sha":"${{ github.sha }}"}}'
+```sh
+gh api repos/Micrurus-Ai/corvid-website/dispatches \
+  -f event_type=corvid-lang-docs-changed \
+  -f 'client_payload[ref]=v0.2.6'
 ```
 
-`WEBSITE_DISPATCH_TOKEN` is a fine-grained PAT with **Actions: Write** on `Micrurus-Ai/corvid-website`.
-
-This file is *not* added in this slice (the brief explicitly says don't push to the language repo). File a PR there separately when you're ready.
+The token is Corvid-lang's `CORVID_WEBSITE_DISPATCH_TOKEN` secret: a fine-grained token on `Micrurus-Ai/corvid-website` only, with **Contents: read and write**, which is what a repository dispatch needs. The same command, run by hand with such a token, republishes a release's docs.
 
 ## Corvid syntax highlighting
 
