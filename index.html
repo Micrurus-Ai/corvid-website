@@ -310,7 +310,7 @@
   </div>
   <div class="two">
     <div class="theirs" data-in style="--i:1"><b data-count="396">396</b><span>lines of TypeScript, in seven files</span></div>
-    <div data-in style="--i:3"><b data-count="250">250</b><span>lines of Corvid, in one, for the whole board</span></div>
+    <div data-in style="--i:3"><b data-count="252">252</b><span>lines of Corvid, in one, for the whole board</span></div>
   </div>
   <p class="note" data-in style="--i:5">Blank lines and comments left out. <a href="https://github.com/Micrurus-Ai/Corvid-lang/tree/main/benches/comparisons/board_composer">Both are in the repository</a>, with the script that counts them.</p>
 </section>
@@ -318,14 +318,14 @@
 <section class="slide" id="code" aria-labelledby="tc">
   <div>
     <h2 id="tc" data-in>One file.</h2>
-    <p class="say" data-in style="--i:1">A whole service in 28 lines: a table, validation, an AI call and a typed API.</p>
+    <p class="say" data-in style="--i:1">A whole service in 27 lines: a table, validation, an AI call and a typed API.</p>
   </div>
-<pre data-corvid data-in style="--i:2" tabindex="0" aria-label="A whole service, 28 lines">database desk:
+<pre data-corvid data-in style="--i:2" tabindex="0" aria-label="A whole service, 27 lines">database desk:
     engine: sqlite
     location: "desk.sqlite"
 
 table Ticket in desk:
-    key id: Int
+    key id: Int numbered
     customer: String
     message: String
     priority: String
@@ -338,14 +338,13 @@ prompt triage(message: String) -&gt; String:
     "Label this support message Low, Normal or Urgent: {message}"
 
 agent open_ticket(input: NewTicket) -&gt; String:
-    row = Ticket(Ticket.all().count() + 1, input.customer, input.message, triage(input.message))
-    return match Ticket.insert(row):
-        Ok(saved) -&gt; "Ticket " + saved.id.to_string() + " is " + saved.priority
-        Err(_) -&gt; "Could not save the ticket"
+    saved = Ticket.add(input.customer, input.message, triage(input.message))
+    return "Ticket " + saved.id.to_string() + " is " + saved.priority
 
 traces: none
 
 server helpdesk:
+    timeout: 30s
     route POST "/tickets" body NewTicket -&gt; json String:
         return open_ticket(body)</pre>
 </section>
@@ -362,7 +361,7 @@ server helpdesk:
   </div>
   <div class="edit" data-in style="--i:2">
       <label class="sr" for="live-source">A small Corvid program you can change</label>
-      <textarea id="live-source" spellcheck="false" autocapitalize="off" autocomplete="off" rows="25">database desk:
+      <textarea id="live-source" spellcheck="false" autocapitalize="off" autocomplete="off" rows="26">database desk:
     engine: sqlite
     location: "desk.sqlite"
 
@@ -385,6 +384,7 @@ agent add_ticket(customer: String) -&gt; String:
 traces: none
 
 server helpdesk:
+    timeout: 30s
     route GET "/first" -&gt; json String:
         return describe(1)</textarea>
       <div class="acts">
